@@ -1,32 +1,64 @@
 <div align="center">
-<h1>库名</h1>
+<h1>mmkv4cj</h1>
 </div>
 
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.30.4-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-50%25-red" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.38.2-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-97.7%25-red" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
 ## 介绍
 
-介绍库或者框架符合的标准，应用领域，解决什么问题。有哪些主要的特点，与同类库相比有哪些优点。
+MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 SharedPreferences 存储性能和容量受限的问题
 
 ### 特性
 
 - 🚀 特性1
 
+  提供MMKV初始化接口
+
 - 🚀 特性2
+
+  加密key-value
 
 - 💪 特性3
 
+  存取key-value值
+
 - 🛠️ 特性4
+
+  获取内存相关信息
 
 - 🌍 特性5
 
+  清理删除关闭
+
 - 💡  特性6
+
+  上锁解锁
+
+- 🚀 特性1
+
+  获取mmkv根路径
+
+- 🚀 特性2
+
+  备份和恢复mmkv实例
+
+- 💪 特性3
+
+  内容更改和故障处理
+
+- 🛠️ 特性4
+
+  log打印处理
+
+- 🌍 特性5
+
+  检测MMKV文件是否有效
 
 ### 路线
 
