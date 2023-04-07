@@ -1,0 +1,21 @@
+{
+  "cjc_version": "0.38.2",
+  "organization": "cangjie",
+  "name": "mmkv4cj",
+  "description": "nothing here",
+  "version": "0.0.1",
+  "requires": {},
+  "package_requires": {},
+  "foreign_requires": {
+  	"mmkv": {
+	    "path": "./lib/",
+	    "export": []
+	  },
+  	"mymmkv": {
+	    "path": "./lib/",
+	    "export": []
+	  }
+  },
+  "output_type": "dynamic",
+  "command_option": ""
+}
