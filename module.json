@@ -7,7 +7,7 @@
   "requires": {},
   "package_requires": {},
   "foreign_requires": {
-  	"mmkv": {
+  	"core": {
 	    "path": "./lib/",
 	    "export": []
 	  },
