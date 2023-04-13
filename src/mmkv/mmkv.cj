@@ -201,32 +201,39 @@ public class MMKV {
     }
 
     public func set(key: String, value: Int32): Bool {
-        true
+        var ret: Bool = unsafe { setInt32_t_c(mmkv, CString(key), value) }
+        return ret
     }
 
     public func set(key: String, value: UInt32): Bool {
-        true
+        var ret: Bool = unsafe { setUint32_t_c(mmkv, CString(key), value) }
+        return ret
     }
 
     public func set(key: String, value: Int64): Bool {
-        true
+        var ret: Bool = unsafe { setInt64_t_c(mmkv, CString(key), value) }
+        return ret
     }
 
     public func set(key: String, value: UInt64): Bool {
-        true
+        var ret: Bool = unsafe { setUint64_t_c(mmkv, CString(key), value) }
+        return ret
     }
 
     public func set(key: String, value: Float32): Bool {
-        true
+        var ret: Bool = unsafe { setFloat_c(mmkv, CString(key), value) }
+        return ret
     }
 
     public func set(key: String, value: Float64): Bool {
-        true
+        var ret: Bool = unsafe { setDouble_c(mmkv, CString(key), value) }
+        return ret
     }
 
     public func set(key: String, value: String): Bool {
-        true
-    }
+        var ret: Bool = unsafe { setString_c(mmkv, CString(key), CString(value)) }
+        return ret
+    }    
 
     public func set(key: String, value: Array<Byte>): Bool {
         let ptrValue = unsafe { acquireArrayRawData(value) }
@@ -296,36 +303,40 @@ public class MMKV {
     }
 
     public func getInt32(key: String, defaultValue!: Int32 = 0): Int32 {
-        defaultValue
+        return unsafe { getInt32_c(mmkv, CString(key), defaultValue) }
     }
 
     public func getUInt32(key: String, defaultValue!: UInt32 = 0): UInt32 {
-        defaultValue
+        return unsafe { getUInt32_c(mmkv, CString(key), defaultValue) }
     }
 
     public func getInt64(key: String, defaultValue!: Int64 = 0): Int64 {
-        defaultValue
+        return unsafe { getInt64_c(mmkv, CString(key), defaultValue) }
     }
 
     public func getUInt64(key: String, defaultValue!: UInt64 = 0): UInt64 {
-        defaultValue
+        return unsafe { getUInt64_c(mmkv, CString(key), defaultValue) }
     }
 
     public func getFloat32(key: String, defaultValue!: Float32 = 0.0): Float32 {
-        defaultValue
+        return unsafe { getFloat_c(mmkv, CString(key), defaultValue) }
     }
 
     public func getFloat64(key: String, defaultValue!: Float64 = 0.0): Float64 {
-        defaultValue
-    }
-
-    public func getString(key: String): String {
-        ""
+        return unsafe { getDouble_c(mmkv, CString(key), defaultValue) }
     }
 
     public func getString(key: String, defaultValue: String): String {
-        ""
+        var ret_str: CString = unsafe { getString_c(mmkv, CString(key), CString(defaultValue)) }
+        return ret_str.toString()
     }
+
+    public func getString(key: String): String {
+        let defaultValue = CPointer<UInt8>()
+        var ret_str: CString = unsafe { getString_c(mmkv, CString(key), CString(defaultValue)) }
+        return ret_str.toString()
+    }
+
 
     public func getBytes(key: String): Array<Byte> {
         var array: Array<Byte> = Array<Byte>()
