@@ -1,0 +1,383 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ */
+
+package mmkv
+
+from std import core.*
+from std import format.*
+from std import collection.*
+
+type MMKVMode = UInt32
+let MMKV_SINGLE_PROCESS: MMKVMode = 0x1
+let MMKV_MULTI_PROCESS: MMKVMode = 0x2
+
+@c
+struct ByteArray {
+    var len: UIntNative = 0
+    var data: CPointer<Byte> = CPointer<Byte>()
+}
+
+@c
+struct DataList {
+    var size: UIntNative = 0
+    var data: CPointer<UIntNative> = CPointer<UIntNative>()
+}
+
+public class MMKV {
+    var mmkv: UInt64
+    let sizeofSize_t: Int64 = unsafe { getSizeofSize_t() }
+    private static var gCallbackHandler: MMKVHandler = MMKVHandler()
+    private static var rootDir: ?String = None
+
+    init(kv: UInt64) {
+        this.mmkv = kv
+    }
+
+    /**
+     * Initialize MMKV with customize settings.
+     * You must call one of the initializeMMKV() methods on App startup process before using MMKV.
+     * @param rootDir The root folder of MMKV, defaults to $(FilesDir)/mmkv.
+     */
+    public static func initializeMMKV(rootDir: String): Unit {
+        initializeMMKV(rootDir, MMKVLogInfo, gCallbackHandler)
+    }
+
+    /**
+     * Initialize MMKV with customize settings.
+     * You must call one of the initializeMMKV() methods on App startup process before using MMKV.
+     * @param rootDir The root folder of MMKV.
+     * @param logLevel The log level of MMKV, defaults to {@link MMKVLogLevel#LevelInfo}.
+     */
+    public static func initializeMMKV(rootDir: String, logLevel: MMKVLogLevel): Unit {
+        initializeMMKV(rootDir, logLevel, gCallbackHandler)
+    }
+
+    /**
+     * Initialize MMKV with customize settings.
+     * You must call one of the initializeMMKV() methods on App startup process before using MMKV.
+     * @param rootDir The root folder of MMKV.
+     * @param handler The log Redirecting handler.
+     */
+    public static func initializeMMKV(rootDir: String, handler: MMKVHandler): Unit {
+        gCallbackHandler = handler
+        initializeMMKV(rootDir, MMKVLogInfo, gCallbackHandler)
+    }
+
+    /**
+     * Initialize MMKV with customize settings.
+     * You must call one of the initializeMMKV() methods on App startup process before using MMKV.
+     * @param rootDir The root folder of MMKV.
+     * @param logLevel The log level of MMKV, defaults to {@link MMKVLogLevel#LevelInfo}.
+     * @param handler The log Redirecting handler.
+     */
+    public static func initializeMMKV(rootDir: String, logLevel: MMKVLogLevel, handler: MMKVHandler): Unit {
+        gCallbackHandler = handler
+        unsafe { initializeMMKV_c(CString(rootDir), logLevel, gCallbackHandler) }
+        MMKV.rootDir = rootDir
+    }
+
+    private static func checkMMKVHandle(kv: UInt64, mmapID: String): MMKV {
+        if (kv == 0) {
+            throw MMKVException("Fail to create an MMKV instance [${mmapID}] in native.")
+        }
+        return MMKV(kv)
+    }
+
+    private static func checkRootDir(): Unit {
+        match (rootDir) {
+            case None => throw MMKVException("You should Call MMKV.initializeMMKV() first.")
+            case Some(_) => return
+        }
+    }
+
+    /**
+     * Create the default MMKV instance in single-process mode.
+     * @return An MMKV instance.
+     */
+    public static func defaultMMKV(): MMKV {
+        checkRootDir()
+        let mode: UInt32 = MMKV_SINGLE_PROCESS
+        let cryptKey = CPointer<UInt8>()
+        let kv: UInt64 = unsafe { defaultMMKV_c(mode, CString(cryptKey)) }
+        return checkMMKVHandle(kv, "mmkv.default")
+    }
+
+    /**
+     * Create the default MMKV instance in customize process mode, with an encryption key.
+     * @param mode The process mode of the MMKV instance.
+     * @return An MMKV instance.
+     */
+    public static func defaultMMKV(mode: UInt32): MMKV {
+        checkRootDir()
+        let cryptKey = CPointer<UInt8>()
+        let kv: UInt64 = unsafe { defaultMMKV_c(mode, CString(cryptKey)) }
+        return checkMMKVHandle(kv, "mmkv.default")
+    }
+
+    /**
+     * Create the default MMKV instance in customize process mode, with an encryption key.
+     * @param mode The process mode of the MMKV instance.
+     * @param cryptKey The encryption key of the MMKV instance (no more than 16 bytes).
+     * @return An MMKV instance.
+     */
+    public static func defaultMMKV(mode: UInt32, cryptKey: String): MMKV {
+        let kv: UInt64 = unsafe { defaultMMKV_c(mode, CString(cryptKey)) }
+        return checkMMKVHandle(kv, "mmkv.default")
+    }
+
+    /**
+     * Create an MMKV instance with an unique ID (in single-process mode).
+     * @param mmapID The unique ID of the MMKV instance.
+     * @return An MMKV instance.
+     */
+    public static func mmkvWithID(mmapID: String): MMKV {
+        checkRootDir()
+        let mode: UInt32 = MMKV_SINGLE_PROCESS
+        let cryptKey = CPointer<UInt8>()
+        let rootPath = CPointer<UInt8>()
+        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        return checkMMKVHandle(kv, mmapID)
+    }
+
+    /**
+     * Create an MMKV instance in single-process or multi-process mode.
+     * @param mmapID The unique ID of the MMKV instance.
+     * @param mode The process mode of the MMKV instance.
+     * @return An MMKV instance.
+     */
+    public static func mmkvWithID(mmapID: String, mode: UInt32): MMKV {
+        checkRootDir()
+        let cryptKey = CPointer<UInt8>()
+        let rootPath = CPointer<UInt8>()
+        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        return checkMMKVHandle(kv, mmapID)
+    }
+
+    /**
+     * Create an MMKV instance in customize process mode, with an encryption key.
+     * @param mmapID The unique ID of the MMKV instance.
+     * @param mode The process mode of the MMKV instance.
+     * @param cryptKey The encryption key of the MMKV instance (no more than 16 bytes).
+     * @return An MMKV instance.
+     */
+    public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String): MMKV {
+        checkRootDir()
+        let rootPath = CPointer<UInt8>()
+        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        return checkMMKVHandle(kv, mmapID)
+    }
+
+    /**
+     * Create an MMKV instance in customize folder.
+     * @param mmapID The unique ID of the MMKV instance.
+     * @param rootPath The folder of the MMKV instance.
+     * @return An MMKV instance.
+     */
+    public static func mmkvWithID(mmapID: String, rootPath: String): MMKV {
+        checkRootDir()
+        let mode: UInt32 = MMKV_SINGLE_PROCESS
+        let cryptKey = CPointer<UInt8>()
+        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        return checkMMKVHandle(kv, mmapID)
+    }
+
+    /**
+     * Create an MMKV instance with customize settings all in one.
+     * @param mmapID The unique ID of the MMKV instance.
+     * @param mode The process mode of the MMKV instance.
+     * @param cryptKey The encryption key of the MMKV instance (no more than 16 bytes).
+     * @param rootPath The folder of the MMKV instance.
+     * @return An MMKV instance.
+     */
+    public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String, rootPath: String): MMKV {
+        checkRootDir()
+        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        return checkMMKVHandle(kv, mmapID)
+    }
+
+    public func set(key: String, value: Bool): Bool {
+        unsafe { setBool_c(mmkv, CString(key), value) }
+    }
+
+    public func set(key: String, value: Int32): Bool {
+        true
+    }
+
+    public func set(key: String, value: UInt32): Bool {
+        true
+    }
+
+    public func set(key: String, value: Int64): Bool {
+        true
+    }
+
+    public func set(key: String, value: UInt64): Bool {
+        true
+    }
+
+    public func set(key: String, value: Float32): Bool {
+        true
+    }
+
+    public func set(key: String, value: Float64): Bool {
+        true
+    }
+
+    public func set(key: String, value: String): Bool {
+        true
+    }
+
+    public func set(key: String, value: Array<Byte>): Bool {
+        let ptrValue = unsafe { acquireArrayRawData(value) }
+        var ptrArr = CPointer<ByteArray>(unsafe { malloc(UIntNative(sizeofSize_t * 2)) }) // arr
+        if (ptrArr.isNull()) {
+            throw MMKVException("Malloc failed!")
+        }
+        var arr = ByteArray()
+        arr.len = UIntNative(value.size)
+        arr.data = CPointer<Byte>(ptrValue.pointer)
+        unsafe { ptrArr.write(arr) }
+
+        let ret = unsafe { setBytes_c(mmkv, CString(key), ptrArr) }
+
+        unsafe {
+            releaseArrayRawData(ptrValue)
+            free(CPointer<Unit>(ptrArr))
+        }
+
+        return ret
+    }
+
+    public func set(key: String, value: HashSet<String>): Bool {
+        var pDataList: CPointer<DataList> = CPointer<DataList>()
+
+        if (!value.isEmpty()) {
+            var itset = value.iterator()
+            let size = value.size
+            pDataList = CPointer<DataList>(unsafe { malloc(UIntNative(sizeofSize_t * (size + 1))) })
+            if (pDataList.isNull()) {
+                throw MMKVException("Malloc failed!")
+            }
+            var pList = CPointer<UIntNative>(pDataList)
+            unsafe { pList.write(0, UIntNative(size)) }
+            for (i in 0..size) {
+                var element = itset.next()
+                match (element) {
+                    case Some(v) =>
+                        var ptr = unsafe { v.toCArray() }
+                        unsafe { pList.write(i + 1, ptr.toUIntNative()) }
+                    case None => break
+                }
+            }
+        } else {
+            pDataList = CPointer<DataList>(unsafe { malloc(UIntNative(sizeofSize_t * 2)) })
+            let dataList = DataList()
+            unsafe { pDataList.write(dataList) }
+        }
+
+        let ret = unsafe { setStringSet_c(mmkv, CString(key), pDataList) }
+
+        if (!value.isEmpty()) {
+            for (i in 0..value.size) {
+                var pList = CPointer<CPointer<UIntNative>>(pDataList)
+                var ptr = unsafe { pList.read(i + 1) }
+                unsafe { free(CPointer<Unit>(ptr)) }
+            }
+        }
+        unsafe{ free(CPointer<Unit>(pDataList)) }
+
+        return ret
+
+    }
+
+    public func getBool(key: String, defaultValue!: Bool = false): Bool {
+        unsafe { getBool_c(mmkv, CString(key), defaultValue) }
+    }
+
+    public func getInt32(key: String, defaultValue!: Int32 = 0): Int32 {
+        defaultValue
+    }
+
+    public func getUInt32(key: String, defaultValue!: UInt32 = 0): UInt32 {
+        defaultValue
+    }
+
+    public func getInt64(key: String, defaultValue!: Int64 = 0): Int64 {
+        defaultValue
+    }
+
+    public func getUInt64(key: String, defaultValue!: UInt64 = 0): UInt64 {
+        defaultValue
+    }
+
+    public func getFloat32(key: String, defaultValue!: Float32 = 0.0): Float32 {
+        defaultValue
+    }
+
+    public func getFloat64(key: String, defaultValue!: Float64 = 0.0): Float64 {
+        defaultValue
+    }
+
+    public func getString(key: String): String {
+        ""
+    }
+
+    public func getString(key: String, defaultValue: String): String {
+        ""
+    }
+
+    public func getBytes(key: String): Array<Byte> {
+        var array: Array<Byte> = Array<Byte>()
+        return getBytes(key, array)
+    }
+
+    public func getBytes(key: String, defaultValue: Array<Byte>): Array<Byte> {
+        var array: Array<Byte> = Array<Byte>()
+        let ptrArr: CPointer<ByteArray> = unsafe { getBytes_c(mmkv, CString(key)) }
+        if (ptrArr.isNotNull()) {
+            var arr = unsafe { ptrArr.read() }
+            var len: Int64 = Int64(arr.len)
+            var ptrArrData = CPointer<Byte>(arr.data)
+
+            array = Array<Byte>(len, item: 0)
+            for (i in 0..len) {
+                array[i] = unsafe { ptrArrData.read(i) }
+            }
+
+            if (len > 0) {
+                unsafe { free(CPointer<Unit>(ptrArrData)) }
+            }
+            unsafe { free(CPointer<Unit>(ptrArr)) }
+
+            return array
+        } else {
+            return defaultValue
+        }
+    }
+
+    public func getStringSet(key: String): HashSet<String> {
+        var set = HashSet<String>()
+        return getStringSet(key, set)
+    }
+
+    public func getStringSet(key: String, defaultValue: HashSet<String>): HashSet<String> {
+        var set = HashSet<String>()
+        let pDataList: CPointer<DataList> = unsafe { getStringSet_c(mmkv, CString(key)) }
+        if (pDataList.isNotNull()) {
+            var dataList = unsafe { pDataList.read() }
+            let size: Int64 = Int64(dataList.size)
+            for (i in 0..size) {
+                var ptr = CPointer<CPointer<UIntNative>>(pDataList)
+                var cs = unsafe { CString(CPointer<UInt8>(ptr.read(i + 1))) }
+                set.put(cs.toString())
+            }
+
+            unsafe { free(CPointer<Unit>(pDataList)) }
+
+            return set
+        } else {
+            return defaultValue
+        }
+    }
+}
