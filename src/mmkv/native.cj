@@ -8,10 +8,26 @@ foreign {
     func initializeMMKV_c(rootDir: CString, logLevel: MMKVLogLevel, handler: MMKVHandler): Unit
     func defaultMMKV_c(mode: UInt32, cryptKey: CString): UInt64
     func mmkvWithID_c(mmapID: CString, mode: UInt32, cryptKey: CString, rootPath: CString): UInt64
+
     func setBool_c(kv: UInt64, key: CString, value: Bool): Bool
+    func setInt32_t_c(mmkv: UInt64, key: CString, value: Int32): Bool
+    func setUint32_t_c(mmkv: UInt64, key: CString, value: UInt32): Bool
+    func setInt64_t_c(mmkv: UInt64, key: CString, value: Int64): Bool
+    func setUint64_t_c(mmkv: UInt64, key: CString, value: UInt64): Bool
+    func setFloat_c(mmkv: UInt64, key: CString, value: Float32): Bool
+    func setDouble_c(mmkv: UInt64, key: CString, value: Float64): Bool
+    func setString_c(mmkv: UInt64, key: CString, value: CString): Bool
     func setBytes_c(kv: UInt64, key: CString, value: CPointer<ByteArray>): Bool
     func setStringSet_c(kv: UInt64, key: CString, value: CPointer<DataList>): Bool
+
     func getBool_c(kv: UInt64, key: CString, defaultValue: Bool): Bool
+    func getInt32_c(mmkv: UInt64, key: CString, defaultValue: Int32): Int32
+    func getUInt32_c(mmkv: UInt64, key: CString, defaultValue: UInt32): UInt32
+    func getInt64_c(mmkv: UInt64, key: CString, defaultValue: Int64): Int64
+    func getUInt64_c(mmkv: UInt64, key: CString, defaultValue: UInt64): UInt64
+    func getFloat_c(mmkv: UInt64, key: CString, defaultValue: Float32): Float32
+    func getDouble_c(mmkv: UInt64, key: CString, defaultValue: Float64): Float64
+    func getString_c(mmkv: UInt64, key: CString,  defaultValue:CString): CString
     func getBytes_c(kv: UInt64, key: CString): CPointer<ByteArray>
     func getStringSet_c(kv: UInt64, key: CString): CPointer<DataList>
 
