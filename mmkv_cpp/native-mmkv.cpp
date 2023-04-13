@@ -125,6 +125,71 @@ bool setBool_c(MMKV *kv, char *key, bool value)
     return false;
 }
 
+
+bool setInt32_t_c(MMKV *mmkv, char* key, int32_t value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->set(value, str_key);
+    }
+    return false;
+}
+
+bool setUint32_t_c(MMKV *mmkv, char* key, uint32_t value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->set(value, str_key);
+    }
+    return false;
+}
+
+bool setInt64_t_c(MMKV *mmkv, char* key, int64_t value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->set(value, str_key);
+    }
+    return false;
+}
+
+bool setUint64_t_c(MMKV *mmkv, char* key, uint64_t value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->set(value, str_key);
+    }
+    return false;
+}
+
+bool setFloat_c(MMKV *mmkv, char* key, float value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->set(value, str_key);
+    }
+    return false;
+}
+
+bool setDouble_c(MMKV *mmkv, char* key, double value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->set(value, str_key);
+    }
+    return false;
+}
+
+bool setString_c(MMKV *mmkv, char* key, char* value)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        string str_value(value);
+        return mmkv->set(str_value, str_key);
+    }
+    return false;
+}
+
 bool setBytes_c(MMKV *kv, char *key, byteArray *value)
 {
     if (kv && key) {
@@ -169,6 +234,77 @@ bool getBool_c(MMKV *kv, char *key, bool defaultValue)
     if (kv && key) {
         string str_key(key);
         return kv->getBool(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+int32_t getInt32_c(MMKV *mmkv, char *key, int32_t defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->getInt32(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+uint32_t getUInt32_c(MMKV *mmkv, char *key, uint32_t defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->getUInt32(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+int64_t getInt64_c(MMKV *mmkv, char *key, int64_t defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->getInt64(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+uint64_t getUInt64_c(MMKV *mmkv, char *key, uint64_t defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->getInt64(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+float getFloat_c(MMKV *mmkv, char *key, float defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->getFloat(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+double getDouble_c(MMKV *mmkv, char *key, double defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        return mmkv->getDouble(str_key, defaultValue);
+    }
+    return defaultValue;
+}
+
+char* getString_c(MMKV *mmkv, char *key, char* defaultValue)
+{
+    if (mmkv && key) {
+        string str_key(key);
+        string str_value;
+        
+        if (mmkv->getString(str_key, str_value)) {
+            char* value = (char*)malloc(str_value.length()+1);
+            if (value != NULL) {
+                memcpy(value, str_value.c_str(), str_value.length());
+                return value;
+            }
+        }
     }
     return defaultValue;
 }
