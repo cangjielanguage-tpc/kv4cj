@@ -5,19 +5,19 @@
 package mmkv
 
 public type MMKVLogLevel = Int32
-let MMKVLogDebug: MMKVLogLevel = 0 // not available for release/product build
-let MMKVLogInfo: MMKVLogLevel = 1  // default level
-let MMKVLogWarning: MMKVLogLevel = 2
-let MMKVLogError: MMKVLogLevel = 3
-let MMKVLogNone: MMKVLogLevel = 4 // special level used to disable all log messages
+public let MMKVLogDebug: MMKVLogLevel = 0 // not available for release/product build
+public let MMKVLogInfo: MMKVLogLevel = 1  // default level
+public let MMKVLogWarning: MMKVLogLevel = 2
+public let MMKVLogError: MMKVLogLevel = 3
+public let MMKVLogNone: MMKVLogLevel = 4 // special level used to disable all log messages
 
 type MMKVRecoverStrategic = Int32
-let OnErrorDiscard: MMKVRecoverStrategic = 0
-let OnErrorRecover: MMKVRecoverStrategic = 1
+public let OnErrorDiscard: MMKVRecoverStrategic = 0
+public let OnErrorRecover: MMKVRecoverStrategic = 1
 
 type MMKVErrorType = Int32
-let MMKVCRCCheckFail: MMKVErrorType = 0
-let MMKVFileLength: MMKVErrorType = 0
+public let MMKVCRCCheckFail: MMKVErrorType = 0
+public let MMKVFileLength: MMKVErrorType = 0
 
 public type LogHandler = CFunc<(MMKVLogLevel, CString, Int32, CString, CString) -> Unit>
 public type ErrorHandler = CFunc<(CString) -> Int32>

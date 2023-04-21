@@ -6,6 +6,7 @@ package mmkv
 
 foreign {
     func initializeMMKV_c(rootDir: CString, logLevel: MMKVLogLevel, handler: MMKVHandler): Unit
+    func onExit_c(): Unit
     func defaultMMKV_c(mode: UInt32, cryptKey: CString): UInt64
     func mmkvWithID_c(mmapID: CString, mode: UInt32, cryptKey: CString, rootPath: CString): UInt64
 
@@ -30,6 +31,15 @@ foreign {
     func getString_c(mmkv: UInt64, key: CString,  defaultValue:CString): CString
     func getBytes_c(kv: UInt64, key: CString): CPointer<ByteArray>
     func getStringSet_c(kv: UInt64, key: CString): CPointer<DataList>
+    func removeValuesForKeys_c(kv: UInt64, arrKeys: CPointer<DataList>): Unit
+    func removeValueForKey_c(kv: UInt64, key: CString): Unit
+    func clearAll_c(kv: UInt64): Unit
+    func trim_c(kv: UInt64): Unit
+    func close_c(kv: UInt64): Unit
+    func sync_c(kv: UInt64, sync: Bool): Unit
+    func clearMemoryCache_c(kv: UInt64): Unit
+    func isFileValid_c(mmapID: CString, rootPath: CString): Bool
+    func pageSize_c(): Int64
 
     func getSizeofSize_t(): Int64
     func malloc(size: UIntNative): CPointer<Unit>

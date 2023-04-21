@@ -8,9 +8,9 @@ from std import core.*
 from std import format.*
 from std import collection.*
 
-type MMKVMode = UInt32
-let MMKV_SINGLE_PROCESS: MMKVMode = 0x1
-let MMKV_MULTI_PROCESS: MMKVMode = 0x2
+public type MMKVMode = UInt32
+public let MMKV_SINGLE_PROCESS: MMKVMode = 0x1
+public let MMKV_MULTI_PROCESS: MMKVMode = 0x2
 
 @c
 struct ByteArray {
@@ -75,6 +75,13 @@ public class MMKV {
         gCallbackHandler = handler
         unsafe { initializeMMKV_c(CString(rootDir), logLevel, gCallbackHandler) }
         MMKV.rootDir = rootDir
+    }
+
+    /**
+     * Notify MMKV that App is about to exit. It's totally fine not calling it at all.
+     */
+    public static func onExit(): Unit {
+        unsafe { onExit_c() }
     }
 
     private static func checkMMKVHandle(kv: UInt64, mmapID: String): MMKV {
@@ -233,7 +240,7 @@ public class MMKV {
     public func set(key: String, value: String): Bool {
         var ret: Bool = unsafe { setString_c(mmkv, CString(key), CString(value)) }
         return ret
-    }    
+    }
 
     public func set(key: String, value: Array<Byte>): Bool {
         let ptrValue = unsafe { acquireArrayRawData(value) }
@@ -279,6 +286,9 @@ public class MMKV {
             }
         } else {
             pDataList = CPointer<DataList>(unsafe { malloc(UIntNative(sizeofSize_t * 2)) })
+            if (pDataList.isNull()) {
+                throw MMKVException("Malloc failed!")
+            }
             let dataList = DataList()
             unsafe { pDataList.write(dataList) }
         }
@@ -390,5 +400,108 @@ public class MMKV {
         } else {
             return defaultValue
         }
+    }
+
+    /**
+     * Batch remove some keys from the MMKV instance.
+     * @param arrKeys The keys to be removed.
+     */
+    public func removeValuesForKeys(arrKeys: Array<String>): Unit {
+        if (!arrKeys.isEmpty()) {
+            var size: Int64 = arrKeys.size
+            var ptr: CPointer<UIntNative> = CPointer<UIntNative>(unsafe { malloc(UIntNative(sizeofSize_t * (size + 1))) })
+            if (ptr.isNull()) {
+                throw MMKVException("Malloc failed!")
+            }
+            unsafe { ptr.write(0, UIntNative(size)) }
+            for (i in 0..size) {
+                unsafe { ptr.write(i + 1, arrKeys[i].toCArray().toUIntNative()) }
+            }
+            var dataList: CPointer<DataList> = CPointer<DataList>(ptr)
+            unsafe { removeValuesForKeys_c(mmkv, dataList) }
+            unsafe { free(CPointer<Unit>(ptr)) }
+        }
+    }
+
+    public func removeValueForKey(key: String): Unit {
+        unsafe { removeValueForKey_c(mmkv, CString(key)) }
+    }
+
+    /**
+     * Clear all the key-values inside the MMKV instance.
+     */
+    public func clearAll(): Unit {
+        unsafe { clearAll_c(mmkv) }
+    }
+
+    /**
+     * The {@link #totalSize()} of an MMKV instance won't reduce after deleting key-values,
+     * call this method after lots of deleting if you care about disk usage.
+     * Note that {@link #clearAll()}  has a similar effect.
+     */
+    public func trim(): Unit {
+        unsafe { trim_c(mmkv) }
+    }
+
+    /**
+     * Call this method if the MMKV instance is no longer needed in the near future.
+     * Any subsequent call to any MMKV instances with the same ID is undefined behavior.
+     */
+    public func close(): Unit {
+        unsafe { close_c(mmkv) }
+    }
+
+    /**
+     * Save all mmap memory to file synchronously.
+     * You don't need to call this, really, I mean it.
+     * Unless you worry about the device running out of battery.
+     */
+    public func sync(): Unit {
+        unsafe { sync_c(mmkv, true) }
+    }
+
+    /**
+     * Save all mmap memory to file asynchronously.
+     * No need to call this unless you worry about the device running out of battery.
+     */
+    public func async(): Unit {
+        unsafe { sync_c(mmkv, false) }
+    }
+
+    /**
+     * Clear memory cache of the MMKV instance.
+     * You can call it on memory warning.
+     * Any subsequent call to the MMKV instance will trigger all key-values loading from the file again.
+     */
+    public func clearMemoryCache(): Unit {
+        unsafe { clearMemoryCache_c(mmkv) }
+    }
+
+    /**
+     * @return The root folder of MMKV, defaults to $(FilesDir)/mmkv.
+     */
+    public static func getRootDir(): String {
+        return rootDir.getOrThrow()
+    }
+
+    /**
+     * Check whether the MMKV file is valid or not.
+     * Note: Don't use this to check the existence of the instance, the result is undefined on nonexistent files.
+     */
+    public static func isFileValid(mmapID: String): Bool {
+        unsafe { isFileValid_c(CString(mmapID), CString(CPointer<UInt8>())) }
+    }
+
+    /**
+     * Check whether the MMKV file is valid or not on customize folder.
+     * @param mmapID The unique ID of the MMKV instance.
+     * @param rootPath The folder of the MMKV instance, defaults to $(FilesDir)/mmkv.
+     */
+    public static func isFileValid(mmapID: String, rootPath: String): Bool {
+        unsafe { isFileValid_c(CString(mmapID), CString(rootPath)) }
+    }
+
+    public static func pageSize(): Int64 {
+        unsafe { pageSize_c() }
     }
 }

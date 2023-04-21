@@ -19,47 +19,36 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 - 🚀 特性1
 
   提供MMKV初始化接口
-
 - 🚀 特性2
 
   加密key-value
-
 - 💪 特性3
 
   存取key-value值
-
 - 🛠️ 特性4
 
   获取内存相关信息
-
 - 🌍 特性5
 
   清理删除关闭
-
 - 💡  特性6
 
   上锁解锁
-
 - 🚀 特性1
 
   获取mmkv根路径
-
 - 🚀 特性2
 
   备份和恢复mmkv实例
-
 - 💪 特性3
 
   内容更改和故障处理
-
 - 🛠️ 特性4
 
   log打印处理
-
 - 🌍 特性5
 
   检测MMKV文件是否有效
-
 
 ## 软件架构
 
@@ -100,7 +89,6 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 ### 接口说明
 
 主要类和函数接口说明详见 [API](./doc/feature_api.md)
-
 
 ## 使用说明
 
@@ -216,13 +204,13 @@ main() {
 	var kv = MMKV.mmkvWithID("MyID")
 	kv.set("bool", true)
 	var value = kv.getBool("bool")
-	
+
     kv.set("int32", 0x11223344)
     var iValue = kv.getInt32("int32")
 
     kv.set("string", "Hello from mmkv")
     var str = kv.getString("string")
-    
+
 	return 0
 }
 ```
@@ -232,6 +220,10 @@ main() {
 ```shell
 0
 ```
+
+
+
+
 
 ## 开源协议
 
