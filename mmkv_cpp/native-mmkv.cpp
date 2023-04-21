@@ -6,6 +6,7 @@
  * Notes: 2023-04-12 Create
  */
 
+#include "native-mmkv.h"
 #include "MMKVPredef.h"
 #include "MMBuffer.h"
 #include "MMKV.h"
@@ -21,38 +22,27 @@ extern "C" {
 using namespace std;
 using namespace mmkv;
 
-typedef struct {
-    size_t len;
-    void *data;
-}byteArray;
-
-typedef struct {
-    size_t size;
-    union data_t {
-        byteArray *byteArrayData;
-        const char *charArrayData;
-    }data[1];
-}DataList;
-
-typedef void (*LogHandler4Cj)(MMKVLogLevel level, const char *file, int line, const char *function, const char *message);
-typedef MMKVRecoverStrategic (*ErrorHandler4Cj)(const char *mmapID);
-typedef void (*ContentChangeHandler4Cj)(const char *mmapID);
-
-typedef struct {
-    LogHandler4Cj logHandler;
-    ErrorHandler4Cj onMMKVCRCCheckFail;
-    ErrorHandler4Cj onMMKVFileLengthError;
-    ContentChangeHandler4Cj onMMKVContentChange;
-}MMKVHandler;
-
 static MMKVHandler gCallbackHandler;
+
+#ifdef _WIN32
+static wchar_t *char2wchar(const char *cchar)
+{
+    wchar_t *m_wchar;
+    int len = MultiByteToWideChar(CP_ACP, 0, cchar, strlen(cchar), NULL, 0);
+    m_wchar= new wchar_t[len + 1];
+    MultiByteToWideChar(CP_ACP, 0, cchar, strlen( cchar), m_wchar, len);
+    m_wchar[len]= '\0';
+    return m_wchar;
+}
+#endif
 
 int64_t getSizeofSize_t()
 {
     return sizeof(size_t);
 }
 
-static void mmkvLog(MMKVLogLevel level, const char *file, int line, const char *function, MMKVLog_t message) {
+static void mmkvLog(MMKVLogLevel level, const char *file, int line, const char *function, MMKVLog_t message)
+{
     if (gCallbackHandler.logHandler) {
         gCallbackHandler.logHandler(level, file, line, function, message.c_str());
     }
@@ -60,13 +50,21 @@ static void mmkvLog(MMKVLogLevel level, const char *file, int line, const char *
 
 void initializeMMKV_c(char *rootDir, int logLevel, MMKVHandler handler)
 {
+#ifdef _WIN32
+    wstring strRootDir(char2wchar(rootDir));
+#else
     string strRootDir(rootDir);
+#endif
     gCallbackHandler = handler;
     if (gCallbackHandler.logHandler) {
         MMKV::initializeMMKV(strRootDir, (MMKVLogLevel)logLevel, mmkvLog);
     } else {
         MMKV::initializeMMKV(strRootDir, (MMKVLogLevel)logLevel, nullptr);
     }
+}
+
+void onExit_c(){
+    MMKV::onExit();
 }
 
 MMKV *defaultMMKV_c(MMKVMode mode, char *cryptKey)
@@ -99,14 +97,22 @@ MMKV *mmkvWithID_c(char *mmapID, MMKVMode mode, char *cryptKey, char *rootPath)
     if (cryptKey && strlen(cryptKey) > 0) {
         string strCryptKey(cryptKey);
         if (rootPath) {
+        #ifdef _WIN32
+            wstring strRootPath(char2wchar(rootPath));
+        #else
             string strRootPath(rootPath);
+        #endif
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, &strCryptKey, &strRootPath);
         } else {
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, &strCryptKey, nullptr);
         }
     } else {
         if (rootPath) {
+        #ifdef _WIN32
+            wstring strRootPath(char2wchar(rootPath));
+        #else
             string strRootPath(rootPath);
+        #endif
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, nullptr, &strRootPath);
         } else {
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, nullptr, nullptr);
@@ -125,67 +131,66 @@ bool setBool_c(MMKV *kv, char *key, bool value)
     return false;
 }
 
-
-bool setInt32_t_c(MMKV *mmkv, char* key, int32_t value)
+bool setInt32_t_c(MMKV *kv, char* key, int32_t value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->set(value, str_key);
+        return kv->set(value, str_key);
     }
     return false;
 }
 
-bool setUint32_t_c(MMKV *mmkv, char* key, uint32_t value)
+bool setUint32_t_c(MMKV *kv, char* key, uint32_t value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->set(value, str_key);
+        return kv->set(value, str_key);
     }
     return false;
 }
 
-bool setInt64_t_c(MMKV *mmkv, char* key, int64_t value)
+bool setInt64_t_c(MMKV *kv, char* key, int64_t value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->set(value, str_key);
+        return kv->set(value, str_key);
     }
     return false;
 }
 
-bool setUint64_t_c(MMKV *mmkv, char* key, uint64_t value)
+bool setUint64_t_c(MMKV *kv, char* key, uint64_t value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->set(value, str_key);
+        return kv->set(value, str_key);
     }
     return false;
 }
 
-bool setFloat_c(MMKV *mmkv, char* key, float value)
+bool setFloat_c(MMKV *kv, char* key, float value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->set(value, str_key);
+        return kv->set(value, str_key);
     }
     return false;
 }
 
-bool setDouble_c(MMKV *mmkv, char* key, double value)
+bool setDouble_c(MMKV *kv, char* key, double value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->set(value, str_key);
+        return kv->set(value, str_key);
     }
     return false;
 }
 
-bool setString_c(MMKV *mmkv, char* key, char* value)
+bool setString_c(MMKV *kv, char* key, char* value)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
         string str_value(value);
-        return mmkv->set(str_value, str_key);
+        return kv->set(str_value, str_key);
     }
     return false;
 }
@@ -238,67 +243,67 @@ bool getBool_c(MMKV *kv, char *key, bool defaultValue)
     return defaultValue;
 }
 
-int32_t getInt32_c(MMKV *mmkv, char *key, int32_t defaultValue)
+int32_t getInt32_c(MMKV *kv, char *key, int32_t defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->getInt32(str_key, defaultValue);
+        return kv->getInt32(str_key, defaultValue);
     }
     return defaultValue;
 }
 
-uint32_t getUInt32_c(MMKV *mmkv, char *key, uint32_t defaultValue)
+uint32_t getUInt32_c(MMKV *kv, char *key, uint32_t defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->getUInt32(str_key, defaultValue);
+        return kv->getUInt32(str_key, defaultValue);
     }
     return defaultValue;
 }
 
-int64_t getInt64_c(MMKV *mmkv, char *key, int64_t defaultValue)
+int64_t getInt64_c(MMKV *kv, char *key, int64_t defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->getInt64(str_key, defaultValue);
+        return kv->getInt64(str_key, defaultValue);
     }
     return defaultValue;
 }
 
-uint64_t getUInt64_c(MMKV *mmkv, char *key, uint64_t defaultValue)
+uint64_t getUInt64_c(MMKV *kv, char *key, uint64_t defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->getInt64(str_key, defaultValue);
+        return kv->getInt64(str_key, defaultValue);
     }
     return defaultValue;
 }
 
-float getFloat_c(MMKV *mmkv, char *key, float defaultValue)
+float getFloat_c(MMKV *kv, char *key, float defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->getFloat(str_key, defaultValue);
+        return kv->getFloat(str_key, defaultValue);
     }
     return defaultValue;
 }
 
-double getDouble_c(MMKV *mmkv, char *key, double defaultValue)
+double getDouble_c(MMKV *kv, char *key, double defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
-        return mmkv->getDouble(str_key, defaultValue);
+        return kv->getDouble(str_key, defaultValue);
     }
     return defaultValue;
 }
 
-char* getString_c(MMKV *mmkv, char *key, char* defaultValue)
+char* getString_c(MMKV *kv, char *key, char* defaultValue)
 {
-    if (mmkv && key) {
+    if (kv && key) {
         string str_key(key);
         string str_value;
-        
-        if (mmkv->getString(str_key, str_value)) {
+
+        if (kv->getString(str_key, str_value)) {
             char* value = (char*)malloc(str_value.length()+1);
             if (value != NULL) {
                 memcpy(value, str_value.c_str(), str_value.length());
@@ -357,6 +362,99 @@ DataList *getStringSet_c(MMKV *kv, char *key)
     }
 
     return NULL;
+}
+
+static vector<string> array2vector(DataList *arrList)
+{
+    vector<string> keys;
+    if (arrList) {
+        size_t size = arrList->size;
+        keys.reserve(size);
+        for (size_t i = 0; i < size; i++) {
+            keys.push_back(arrList->data[i].charArrayData);
+        }
+    }
+
+    return keys;
+}
+
+void removeValuesForKeys_c(MMKV *kv, DataList *arrKeys)
+{
+    if (kv && arrKeys) {
+        vector<string> keys = array2vector(arrKeys);
+        if (!keys.empty()) {
+            kv->removeValuesForKeys(keys);
+        }
+    }
+}
+
+void removeValueForKey_c(MMKV *kv, char *key)
+{
+    if (kv) {
+        kv->removeValueForKey(key);
+    }
+}
+
+void clearAll_c(MMKV *kv)
+{
+    if (kv) {
+        kv->clearAll();
+    }
+}
+
+// MMKV's size won't reduce after deleting key-values
+// call this method after lots of deleting if you care about disk usage
+// note that `clearAll` has the similar effect of `trim`
+void trim_c(MMKV *kv)
+{
+    if (kv) {
+        kv->trim();
+    }
+}
+
+// call this method if the instance is no longer needed in the near future
+// any subsequent call to the instance is undefined behavior
+void close_c(MMKV *kv)
+{
+    if (kv) {
+        kv->close();
+    }
+}
+
+void sync_c(MMKV *kv, bool sync) {
+    if (kv) {
+        kv->sync((SyncFlag)sync);
+    }
+}
+
+// call this method if you are facing memory-warning
+// any subsequent call to the instance will load all key-values from file again
+void clearMemoryCache_c(MMKV *kv)
+{
+    if (kv) {
+        kv->clearMemoryCache();
+    }
+}
+
+// detect if the MMKV file is valid or not
+// Note: Don't use this to check the existence of the instance, the return value is undefined if the file was never created.
+bool isFileValid_c(const char *mmapID, char *relatePath) {
+    const string strMmapID(mmapID);
+    if (relatePath) {
+#ifdef _WIN32
+        wstring strRelatePath(char2wchar(relatePath));
+#else
+        string strRelatePath(relatePath);
+#endif
+        return MMKV::isFileValid(strMmapID, &strRelatePath);
+    } else {
+        return MMKV::isFileValid(strMmapID, nullptr);
+    }
+}
+
+size_t pageSize_c()
+{
+    return DEFAULT_MMAP_SIZE;
 }
 
 #ifdef __cplusplus
