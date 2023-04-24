@@ -1,0 +1,41 @@
+#include "MMKVPredef.h"
+#include "MMBuffer.h"
+#include "MMKV.h"
+#include "MMKVLog.h"
+#include "MemoryFile.h"
+#include <stdint.h>
+#include <string.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct {
+    size_t len;
+    void *data;
+}byteArray;
+
+typedef struct {
+    size_t size;
+    union data_t {
+        byteArray *byteArrayData;
+        const char *charArrayData;
+    }data[1];
+}DataList;
+
+typedef void (*LogHandler4Cj)(MMKVLogLevel level, const char *file, int line, const char *function, const char *message);
+typedef MMKVRecoverStrategic (*ErrorHandler4Cj)(const char *mmapID);
+typedef void (*ContentChangeHandler4Cj)(const char *mmapID);
+
+typedef struct {
+    LogHandler4Cj logHandler;
+    ErrorHandler4Cj onMMKVCRCCheckFail;
+    ErrorHandler4Cj onMMKVFileLengthError;
+    ContentChangeHandler4Cj onMMKVContentChange;
+}MMKVHandler;
+
+extern int64_t getSizeofSize_t();
+
+#ifdef __cplusplus
+}
+#endif
