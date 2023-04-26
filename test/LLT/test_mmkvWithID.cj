@@ -2,8 +2,6 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
-from std import collection.*
-from std import format.*
 
 public func set_get_test(kv:MMKV): Bool {
     kv.set("set0", false)
@@ -47,27 +45,26 @@ public func set_get_test(kv:MMKV): Bool {
     if (!string_get1.equals(s3)) {
         return false
     }
-    
+	
     return true
 }
 main() {
-    var ret: Int32 = -1
+    var ret: Int32 = 0
     MMKV.initializeMMKV("rootdir")
 
     var kv0: MMKV = MMKV.defaultMMKV()
-    if (set_get_test(kv0)) {
-        ret = 0
+    if (set_get_test(kv0) != true) {
+        ret = -1
     }
 
     var kv1: MMKV = MMKV.defaultMMKV(1)
-    if (set_get_test(kv1)) {
-        ret = 0
+    if (set_get_test(kv1) != true) {
+        ret = -1
     }
 
     var kv2: MMKV = MMKV.defaultMMKV(1, "crypt00")
-    if (set_get_test(kv2)) {
-        ret = 0
+    if (set_get_test(kv2) != true) {
+        ret = -1
     }
-
     return ret
 }

@@ -297,7 +297,7 @@ double getDouble_c(MMKV *kv, char *key, double defaultValue)
     return defaultValue;
 }
 
-char* getString_c(MMKV *kv, char *key, char* defaultValue)
+char* getString_c(MMKV *kv, char *key)
 {
     if (kv && key) {
         string str_key(key);
@@ -306,12 +306,12 @@ char* getString_c(MMKV *kv, char *key, char* defaultValue)
         if (kv->getString(str_key, str_value)) {
             char* value = (char*)malloc(str_value.length()+1);
             if (value != NULL) {
-                memcpy(value, str_value.c_str(), str_value.length());
+                strcpy(value, str_value.c_str());
                 return value;
             }
         }
     }
-    return defaultValue;
+    return NULL;
 }
 
 byteArray *getBytes_c(MMKV *kv, char *key)
