@@ -28,7 +28,7 @@ foreign {
     func getUInt64_c(mmkv: UInt64, key: CString, defaultValue: UInt64): UInt64
     func getFloat_c(mmkv: UInt64, key: CString, defaultValue: Float32): Float32
     func getDouble_c(mmkv: UInt64, key: CString, defaultValue: Float64): Float64
-    func getString_c(mmkv: UInt64, key: CString,  defaultValue:CString): CString
+    func getString_c(mmkv: UInt64, key: CString): CString
     func getBytes_c(kv: UInt64, key: CString): CPointer<ByteArray>
     func getStringSet_c(kv: UInt64, key: CString): CPointer<DataList>
     func removeValuesForKeys_c(kv: UInt64, arrKeys: CPointer<DataList>): Unit
