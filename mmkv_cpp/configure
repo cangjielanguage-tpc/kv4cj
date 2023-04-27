@@ -158,7 +158,15 @@ if test "$gcc" -eq 1 && ($cc -c $test.c) >> configure.log 2>&1; then
   esac
 fi
 
+# temporary file name
+test=ctest$$
+
 # check for g++ vs. cxx and set compile and link flags based on the system identified by uname
+cat > $test.c <<EOF
+extern int getchar();
+int hello() {return getchar();}
+EOF
+
 if test -z "$CXX"; then
   echo Checking for ${CROSS_PREFIX}g++... | tee -a configure.log
   if ${CROSS_PREFIX}g++ -v >/dev/null 2>&1; then

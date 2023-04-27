@@ -96,31 +96,57 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 
 前提：参考 https://github.com/Tencent/MMKV 官网安装 `MMKV`，版本为 `V1.2.15`。
 
-#### **MMKV编译**
+#### MMKV编译
 
-进入MMKV/Core目录，在Linux中执行以下命令
-
-```shell
-var=`awk '/add_library.*/{print NR}' CMakeLists.txt` && sed -i ''"$var"',/STATIC/{s/STATIC/SHARED/}' CMakeLists.txt
-```
-
-1. linux x86_64 编译
+1. linux 编译
 
    进入MMKV/Core目录，执行下面语句
 
    ```shell
+   var=`awk '/add_library.*/{print NR}' CMakeLists.txt` && sed -i ''"$var"',/STATIC/{s/STATIC/SHARED/}' CMakeLists.txt
    cmake -DCMAKE_BUILD_TYPE=Release
    make
    ```
 
-#### **mmkv4cj编译**
+2. winows 编译
 
-1. linux x86_64 编译
+   下载msys2和mingw64
+
+   msys2：https://github.com/msys2/msys2-installer/releases/download/2023-03-18/msys2-x86_64-20230318.exe
+
+   mingw64：https://github.com/niXman/mingw-builds-binaries/releases/download/12.2.0-rt_v10-rev2/x86_64-12.2.0-release-posix-seh-msvcrt-rt_v10-rev2.7z
+
+   将mingw64解压到msys2的根目录
+
+   下载cmake：https://github.com/Kitware/CMake/releases/download/v3.26.3/cmake-3.26.3-windows-x86_64.zip
+
+   将cmake解压到D盘
+
+   用mingw64进入MMKV/Core目录，执行下面语句
+
+   ```shell
+   var=`awk '/add_library.*/{print NR}' CMakeLists.txt` && sed -i ''"$var"',/STATIC/{s/STATIC/SHARED/}' CMakeLists.txt
+   sed -i s/%ws/%ls/g MMKV.cpp MemoryFile_Win32.cpp MMKVPredef.h
+   "D:\cmake-3.26.3-windows-x86_64\bin\cmake" -DCMAKE_BUILD_TYPE=Release -G "MinGW Makefiles"
+   make
+   ```
+
+#### mmkv4cj编译
+
+1. linux 编译
 
    将上面生成文件 `libcore.so`，放入根目录的 `lib` 文件夹下，之后执行
 
    ```shell
    ./build_linux.sh
+   ```
+
+2. window编译
+
+   将上面生成文件 libcore.dll，放入根目录的 lib 文件夹下，之后执行
+
+   ```
+   build_win.bat
    ```
 
 ### 功能示例

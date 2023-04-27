@@ -337,23 +337,20 @@ public class MMKV {
     }
 
     public func getString(key: String, defaultValue: String): String {
-        
         var ptr: CString = unsafe { getString_c(mmkv, CString(key)) }
-        if (ptr.isNotEmpty()) {
+        if (!ptr.isNull()) {
             var str = ptr.toString()
-            unsafe { free(CPointer<Unit>(ptr.getChars())) }
+            unsafe { ptr.free() }
             return str
         } else {
             return defaultValue
         }
-        
     }
 
     public func getString(key: String): String {
         var defaultValue: String = ""
         return getString(key, defaultValue)
     }
-
 
     public func getBytes(key: String): Array<Byte> {
         var array: Array<Byte> = Array<Byte>()

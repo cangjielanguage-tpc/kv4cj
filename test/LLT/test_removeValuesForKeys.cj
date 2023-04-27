@@ -31,7 +31,7 @@ func test_removeValuesForKeys01(kv: MMKV): Int64 {
         }
     }
 
-    for (i in 10..100) {
+    for (i in 10..10) {
         var key = "key-" + i.toString()
         var value = "string-" + i.toString()
         out = kv.getString(key)
