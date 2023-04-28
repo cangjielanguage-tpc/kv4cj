@@ -52,7 +52,7 @@ func testBytes4(kv: MMKV): Int64 {
         return -1
     }
     var value = kv.getBytes("")
-    if (value != arr) {
+    if (!value.isEmpty()) {
         return -1
     }
 

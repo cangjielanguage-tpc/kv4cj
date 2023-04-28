@@ -27,10 +27,12 @@ static MMKVHandler gCallbackHandler;
 #ifdef _WIN32
 static wchar_t *char2wchar(const char *cchar)
 {
-    wchar_t *m_wchar;
+    wchar_t *m_wchar = nullptr;
     int len = MultiByteToWideChar(CP_ACP, 0, cchar, strlen(cchar), NULL, 0);
-    m_wchar= new wchar_t[len + 1];
-    MultiByteToWideChar(CP_ACP, 0, cchar, strlen( cchar), m_wchar, len);
+    if (len >= 0) {
+        m_wchar= new wchar_t[len + 1];
+    }
+    MultiByteToWideChar(CP_ACP, 0, cchar, strlen(cchar), m_wchar, len);
     m_wchar[len]= '\0';
     return m_wchar;
 }
@@ -63,7 +65,8 @@ void initializeMMKV_c(char *rootDir, int logLevel, MMKVHandler handler)
     }
 }
 
-void onExit_c(){
+void onExit_c()
+{
     MMKV::onExit();
 }
 
@@ -97,22 +100,22 @@ MMKV *mmkvWithID_c(char *mmapID, MMKVMode mode, char *cryptKey, char *rootPath)
     if (cryptKey && strlen(cryptKey) > 0) {
         string strCryptKey(cryptKey);
         if (rootPath) {
-        #ifdef _WIN32
+#ifdef _WIN32
             wstring strRootPath(char2wchar(rootPath));
-        #else
+#else
             string strRootPath(rootPath);
-        #endif
+#endif
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, &strCryptKey, &strRootPath);
         } else {
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, &strCryptKey, nullptr);
         }
     } else {
         if (rootPath) {
-        #ifdef _WIN32
+#ifdef _WIN32
             wstring strRootPath(char2wchar(rootPath));
-        #else
+#else
             string strRootPath(rootPath);
-        #endif
+#endif
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, nullptr, &strRootPath);
         } else {
             kv = MMKV::mmkvWithID(strMmapID, (MMKVMode)mode, nullptr, nullptr);
@@ -217,12 +220,10 @@ bool setStringSet_c(MMKV *kv, char *key, DataList *value)
 
     if (kv && key) {
         if (value) {
-            if (value->size > 0) {
-                keys.reserve(value->size);
-                for (size_t i = 0; i < value->size; i++) {
-                    string str(value->data[i].charArrayData);
-                    keys.push_back(str);
-                }
+            keys.reserve(value->size);
+            for (size_t i = 0; i < value->size; i++) {
+                string str(value->data[i].charArrayData);
+                keys.push_back(str);
             }
             return kv->set(keys, key);
         } else {
@@ -297,16 +298,18 @@ double getDouble_c(MMKV *kv, char *key, double defaultValue)
     return defaultValue;
 }
 
-char* getString_c(MMKV *kv, char *key)
+char *getString_c(MMKV *kv, char *key)
 {
     if (kv && key) {
         string str_key(key);
         string str_value;
 
         if (kv->getString(str_key, str_value)) {
-            char* value = (char*)malloc(str_value.length()+1);
+            char *value = (char *)malloc(str_value.length() + 1);
             if (value != NULL) {
-                strcpy(value, str_value.c_str());
+                if (strcpy_s(value, str_value.length() + 1, str_value.c_str()) != 0) {
+                    return NULL;
+                }
                 return value;
             }
         }
@@ -322,7 +325,7 @@ byteArray *getBytes_c(MMKV *kv, char *key)
         byteArray *array = (byteArray *)malloc(sizeof(byteArray));
         if (value.length() > 0) {
             array->data = malloc(value.length());
-            memcpy(array->data, value.getPtr(), value.length());
+            memcpy_s(array->data, value.length(), value.getPtr(), value.length());
             array->len = value.length();
             return array;
         }
@@ -336,12 +339,12 @@ static DataList *vector2array(const vector<string> &arr)
     size_t size;
 
     if (arr.size() == 0) {
-        size = 2;
+        array = (DataList *)malloc(sizeof(DataList));
     } else {
         size = arr.size() + 1;
+        array = (DataList *)malloc(size * getSizeofSize_t());
     }
 
-    array = (DataList *)malloc(size * getSizeofSize_t());
     array->size = arr.size();
     for (size_t i = 0; i < arr.size(); i++) {
         array->data[i].charArrayData = arr[i].c_str();
@@ -421,7 +424,8 @@ void close_c(MMKV *kv)
     }
 }
 
-void sync_c(MMKV *kv, bool sync) {
+void sync_c(MMKV *kv, bool sync)
+{
     if (kv) {
         kv->sync((SyncFlag)sync);
     }
@@ -437,8 +441,10 @@ void clearMemoryCache_c(MMKV *kv)
 }
 
 // detect if the MMKV file is valid or not
-// Note: Don't use this to check the existence of the instance, the return value is undefined if the file was never created.
-bool isFileValid_c(const char *mmapID, char *relatePath) {
+// Note: Don't use this to check the existence of the instance,
+// the return value is undefined if the file was never created.
+bool isFileValid_c(const char *mmapID, char *relatePath)
+{
     const string strMmapID(mmapID);
     if (relatePath) {
 #ifdef _WIN32

@@ -10,6 +10,11 @@
 extern "C" {
 #endif
 
+#ifndef _WIN32
+extern int memcpy_s(void *dest, uint32_t destsz, const void *src, uint32_t count);
+extern int strcpy_s(char *dest, uint32_t destsz, const char *src);
+#endif
+
 typedef struct {
     size_t len;
     void *data;

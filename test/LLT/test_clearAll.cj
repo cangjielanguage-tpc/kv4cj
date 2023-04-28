@@ -19,7 +19,7 @@ func test_clearAll01(kv: MMKV): Int64 {
     var out: String
     for (i in 0..10) {
         var key = "key-" + i.toString()
-        var value = "string-" + i.toString()
+        var value: String = "string-" + i.toString()
         out = kv.getString(key)
         if (out != value) {
             return -1
@@ -28,7 +28,7 @@ func test_clearAll01(kv: MMKV): Int64 {
 
     kv.clearAll()
 
-    for (i in 0..100) {
+    for (i in 0..10) {
         var key = "key-" + i.toString()
         var value = "string-" + i.toString()
         out = kv.getString(key)

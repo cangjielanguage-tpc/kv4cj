@@ -26,6 +26,6 @@ make
 # mmkv4cj
 cd  ${lib_path}/
 echo start build mmkv4cj
-cpm build -V
+cjpm build -V
 cp ${lib_path}/lib/*.so ${lib_path}/build/mmkv4cj/
 echo end build mmkv4cj
