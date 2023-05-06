@@ -11,6 +11,7 @@ public class MMKVException <: Exception {
     public init() {
         super()
     }
+
     public init(messages: String) {
         super(messages)
     }

@@ -11,13 +11,22 @@ public let MMKVLogWarning: MMKVLogLevel = 2
 public let MMKVLogError: MMKVLogLevel = 3
 public let MMKVLogNone: MMKVLogLevel = 4 // special level used to disable all log messages
 
-type MMKVRecoverStrategic = Int32
+/**
+ * The recover strategic of MMKV on errors. {@link MMKV#registerHandler}
+ */
+public type MMKVRecoverStrategic = Int32
+/**
+ * The default strategic is to discard everything on errors.
+ */
 public let OnErrorDiscard: MMKVRecoverStrategic = 0
+/**
+ * The recover strategic will try to recover as much data as possible.
+ */
 public let OnErrorRecover: MMKVRecoverStrategic = 1
 
-type MMKVErrorType = Int32
+public type MMKVErrorType = Int32
 public let MMKVCRCCheckFail: MMKVErrorType = 0
-public let MMKVFileLength: MMKVErrorType = 0
+public let MMKVFileLength: MMKVErrorType = 1
 
 public type LogHandler = CFunc<(MMKVLogLevel, CString, Int32, CString, CString) -> Unit>
 public type ErrorHandler = CFunc<(CString) -> Int32>

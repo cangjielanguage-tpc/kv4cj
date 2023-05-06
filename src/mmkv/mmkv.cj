@@ -9,7 +9,14 @@ from std import format.*
 from std import collection.*
 
 public type MMKVMode = UInt32
+/**
+ * Single-process mode. The default mode on an MMKV instance.
+ */
 public let MMKV_SINGLE_PROCESS: MMKVMode = 0x1
+/**
+ * Multi-process mode.
+ * To enable multi-process accessing of an MMKV instance, you must set this mode whenever you getting that instance.
+ */
 public let MMKV_MULTI_PROCESS: MMKVMode = 0x2
 
 @c
@@ -153,7 +160,7 @@ public class MMKV {
      * @param mode The process mode of the MMKV instance.
      * @return An MMKV instance.
      */
-    public static func mmkvWithID(mmapID: String, mode: UInt32): MMKV {
+    public static func mmkvWithID(mmapID: String, mode: MMKVMode): MMKV {
         checkRootDir()
         let cryptKey = CPointer<UInt8>()
         let rootPath = CPointer<UInt8>()
@@ -168,7 +175,7 @@ public class MMKV {
      * @param cryptKey The encryption key of the MMKV instance (no more than 16 bytes).
      * @return An MMKV instance.
      */
-    public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String): MMKV {
+    public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String): MMKV {
         checkRootDir()
         let rootPath = CPointer<UInt8>()
         let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
@@ -197,7 +204,7 @@ public class MMKV {
      * @param rootPath The folder of the MMKV instance.
      * @return An MMKV instance.
      */
-    public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String, rootPath: String): MMKV {
+    public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String, rootPath: String): MMKV {
         checkRootDir()
         let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
         return checkMMKVHandle(kv, mmapID)
@@ -482,10 +489,155 @@ public class MMKV {
     }
 
     /**
+     * Exclusively inter-process lock the MMKV instance.
+     * It will block and wait until it successfully locks the file.
+     * It will make no effect if the MMKV instance is created with {@link #SINGLE_PROCESS_MODE}.
+     */
+    public func lock(): Unit {
+        unsafe { lock_c(mmkv) }
+    }
+
+    /**
+     * Exclusively inter-process unlock the MMKV instance.
+     * It will make no effect if the MMKV instance is created with {@link #SINGLE_PROCESS_MODE}.
+     */
+    public func unlock(): Unit {
+        unsafe { unlock_c(mmkv) }
+    }
+
+    /**
+     * Try exclusively inter-process lock the MMKV instance.
+     * It will not block if the file has already been locked by another process.
+     * It will make no effect if the MMKV instance is created with {@link #SINGLE_PROCESS_MODE}.
+     * @return True if successfully locked, otherwise return immediately with False.
+     */
+    public func tryLock(): Bool {
+        unsafe { tryLock_c(mmkv) }
+    }
+
+    /**
      * @return The root folder of MMKV, defaults to $(FilesDir)/mmkv.
      */
     public static func getRootDir(): String {
         return rootDir.getOrThrow()
+    }
+
+    /**
+     * backup one MMKV instance to dstDir
+     * @param mmapID the MMKV ID to backup
+     * @param dstDir the backup destination directory
+     */
+    public static func backupOneToDirectory(mmapID: String, dstDir: String): Bool {
+        unsafe { backupOne(CString(mmapID), CString(dstDir), CString(CPointer<UInt8>())) }
+    }
+
+    /**
+     * backup one MMKV instance to dstDir
+     * @param mmapID the MMKV ID to backup
+     * @param rootPath the customize root path of the MMKV, if null then backup from the root dir of MMKV
+     * @param dstDir the backup destination directory
+     */
+    public static func backupOneToDirectory(mmapID: String, dstDir: String, rootPath: String): Bool {
+        unsafe { backupOne(CString(mmapID), CString(dstDir), CString(rootPath)) }
+    }
+
+    /**
+     * restore one MMKV instance from srcDir
+     * @param mmapID the MMKV ID to restore
+     * @param srcDir the restore source directory
+     */
+    public static func restoreOneFromDirectory(mmapID: String, srcDir: String): Bool {
+        unsafe { restoreOne(CString(mmapID), CString(srcDir), CString(CPointer<UInt8>())) }
+    }
+
+    /**
+     * restore one MMKV instance from srcDir
+     * @param mmapID the MMKV ID to restore
+     * @param srcDir the restore source directory
+     * @param rootPath the customize root path of the MMKV, if null then restore to the root dir of MMKV
+     */
+    public static func restoreOneFromDirectory(mmapID: String, srcDir: String, rootPath: String): Bool {
+        unsafe { restoreOne(CString(mmapID), CString(srcDir), CString(rootPath)) }
+    }
+
+    /**
+     * backup all MMKV instance to dstDir
+     * @param dstDir the backup destination directory
+     * @return count of MMKV successfully backuped
+     */
+    public static func backupAllToDirectory(dstDir: String): UInt64 {
+        unsafe { backupAll(CString(dstDir), CString(CPointer<UInt8>())) }
+    }
+
+    /**
+     * backup all MMKV instance to dstDir
+     * @param dstDir the backup destination directory
+     * @param rootPath the customize root path of the MMKV, if null then backup from the root dir of MMKV
+     * @return count of MMKV successfully backuped
+     */
+    public static func backupAllToDirectory(dstDir: String, rootPath: String): UInt64 {
+        unsafe { backupAll(CString(dstDir), CString(rootPath)) }
+    }
+
+    /**
+     * restore all MMKV instance from srcDir
+     * @param srcDir the restore source directory
+     * @return count of MMKV successfully restored
+     */
+    public static func restoreAllFromDirectory(srcDir: String): UInt64 {
+        unsafe { restoreAll(CString(srcDir), CString(CPointer<UInt8>())) }
+    }
+
+    /**
+     * restore all MMKV instance from srcDir
+     * @param srcDir the restore source directory
+     * @param rootPath the customize root path of the MMKV, if null then restore to the root dir of MMKV
+     * @return count of MMKV successfully restored
+     */
+    public static func restoreAllFromDirectory(srcDir: String, rootPath: String): UInt64 {
+        unsafe { restoreAll(CString(srcDir), CString(rootPath)) }
+    }
+
+    /**
+     * Check inter-process content change manually.
+     */
+    public func checkContentChanged(): Unit {
+        unsafe { checkContentChanged_c(mmkv) }
+    }
+
+    static func checkLogLevel(level: MMKVLogLevel): MMKVLogLevel {
+        if (level >= MMKVLogDebug && level <= MMKVLogNone) {
+            return level
+        } else {
+            throw MMKVException("Log level ${level} is illegal value!")
+        }
+    }
+
+    /**
+     * Set the log level of MMKV.
+     * @param level Defaults to {@link MMKVLogLevel#LevelInfo}.
+     */
+    public static func setLogLevel(level: MMKVLogLevel): Unit {
+        let logLevel = checkLogLevel(level)
+        unsafe { setLogLevel_c(logLevel) }
+    }
+
+    /**
+     * Register a handler for MMKV log redirecting, and error handling.
+     * @deprecated This method is deprecated.
+     * Use the {@link #initialize(Context, String, LibLoader, MMKVLogLevel, MMKVHandler)} method instead.
+     */
+    public static func registerHandler(handler: MMKVHandler): Unit {
+        gCallbackHandler = handler
+        unsafe { setCallbackHandler(gCallbackHandler) }
+    }
+
+    /**
+     * Unregister the handler for MMKV.
+     */
+    public static func unregiserHandler(): Unit {
+        gCallbackHandler = MMKVHandler()
+        unsafe { setCallbackHandler(gCallbackHandler) }
     }
 
     /**

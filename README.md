@@ -59,7 +59,6 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 ├─ doc
 │  ├─ assets
 │  ├─ cjcov
-│  ├─ design.md
 │  └─ feature_api.md
 ├─ mmkv_cpp
 │  ├─ include
@@ -68,7 +67,8 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 │  │  ├─ MMKV.h
 │  │  ├─ MMKVLog.h
 │  │  └─ MMKVPredef.h
-│  └─ native-mmkv.cpp
+│  ├─ native-mmkv.cpp
+│  └─ native-mmkv.h
 ├─ README.md
 ├─ src
 │  └─ mmkv

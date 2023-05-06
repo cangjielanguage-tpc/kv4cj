@@ -18,7 +18,7 @@ MMKV 是基于 mmap 内存映射的 key-value 组件，底层序列化/反序列
 
 可靠性：NA
 
-### 1. 全局变量
+### 1. 全局变量及类型
 
 ```
 public type MMKVLogLevel = Int32
@@ -27,6 +27,18 @@ public let MMKVLogInfo: MMKVLogLevel = 1  // default level
 public let MMKVLogWarning: MMKVLogLevel = 2
 public let MMKVLogError: MMKVLogLevel = 3
 public let MMKVLogNone: MMKVLogLevel = 4 // special level used to disable all log messages
+
+public type MMKVMode = UInt32
+public let MMKV_SINGLE_PROCESS: MMKVMode = 0x1
+public let MMKV_MULTI_PROCESS: MMKVMode = 0x2
+
+public type MMKVRecoverStrategic = Int32
+public let OnErrorDiscard: MMKVRecoverStrategic = 0
+public let OnErrorRecover: MMKVRecoverStrategic = 1
+
+public type MMKVErrorType = Int32
+public let MMKVCRCCheckFail: MMKVErrorType = 0
+public let MMKVFileLength: MMKVErrorType = 1
 ```
 
 ### 2. 初始化
@@ -130,7 +142,7 @@ public static func defaultMMKV(): MMKV
 *
 * 返回值 - MMKV
 */
-public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String, rootPath: String): MMKV
+public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String, rootPath: String): MMKV
 
 /*
 * 创建自己实例，使用rootPath为null
@@ -145,7 +157,7 @@ public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String, ro
 *
 * 返回值 - MMKV
 */
-public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String): MMKV
+public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String): MMKV
 
 /*
 * 创建自己实例，使用 cryptKey = null，rootPath = null
@@ -158,7 +170,7 @@ public static func mmkvWithID(mmapID: String, mode: UInt32, cryptKey: String): M
 *
 * 返回值 - MMKV
 */
-public static func mmkvWithID(mmapID: String, mode: UInt32): MMKV
+public static func mmkvWithID(mmapID: String, mode: MMKVMode): MMKV
 
 /*
 * 创建自己实例，使用mode： MMKV_SINGLE_PROCESS= 0x1，cryptKey =null
@@ -677,7 +689,7 @@ main(): Int64 {
 
 
 
-### 7  获取内存分页大小
+### 7  获取内存相关信息
 
 #### 7.1 主要接口
 
@@ -708,3 +720,358 @@ main(): Unit {
 4096
 ```
 
+### 8. 上锁解锁
+
+#### 8.1 主要接口
+
+```
+/*
+* 锁定 MMKV 实例
+*
+* 返回值 - Unit
+*/
+public func lock(): Unit
+
+/*
+* 解锁 MMKV 实例
+*
+* 返回值 - Unit
+*/
+public func unlock(): Unit
+
+/*
+* 尝试锁定 MMKV 实例
+* 
+* 返回值 - Bool
+* 如果成功锁定，则返回 true，否则立即返回 false
+*/
+public func tryLock(): Bool
+```
+
+#### 8.2 示例
+
+```
+func threadFunction1(): Unit {
+    var kv: MMKV = MMKV.mmkvWithID("test_thread01", MMKV_MULTI_PROCESS)
+    kv.lock()
+    kv.set("threadFunction", "threadFunction1")
+    println(kv.getString("threadFunction"))
+    kv.unlock()
+}
+
+func threadFunction2(): Unit {
+    var kv: MMKV = MMKV.mmkvWithID("test_thread01", MMKV_MULTI_PROCESS)
+    if (kv.tryLock()) {
+        kv.set("threadFunction", "threadFunction2")
+        println(kv.getString("threadFunction"))
+        kv.unlock()
+    }
+}
+
+main(): Unit {
+    MMKV.initializeMMKV("rootdir")
+    var kv: MMKV = MMKV.mmkvWithID("test_thread01", MMKV_MULTI_PROCESS)
+
+    spawn { =>
+        threadFunction1()
+        sleep(100 * 1000 * 1000)
+    }
+
+    spawn { =>
+        threadFunction2()
+        sleep(100 * 1000 * 1000)
+    }
+
+    sleep(100 * 1000 * 1000)
+    println(kv.getString("threadFunction"))
+}
+```
+
+运行结果如下：
+
+```
+threadFunction1
+threadFunction2
+threadFunction1
+```
+
+### 9. 备份和恢复mmkv实例
+
+#### 9.1 主要接口
+
+```
+/*
+* 将一个 MMKV 实例备份到 dstDir
+*
+* 参数 - mmapID mmkv实例
+* 参数 - dstDir 备份目标目录
+*
+* 返回值 - Bool 备份成功返回true，备份失败返回false
+*/
+public static func backupOneToDirectory(mmapID: String, dstDir: String): Bool
+
+/*
+* 将一个 MMKV 实例备份到 dstDir
+*
+* 参数 - mmapID mmkv实例
+* 参数 - dstDir 备份目标目录
+* 参数 - rootPath MMKV 自定义根路径
+*
+* 返回值 - Bool 备份成功返回true，备份失败返回false
+*/
+public static func backupOneToDirectory(mmapID: String, dstDir: String, rootPath: String): Bool
+
+/*
+* 从 srcDir 恢复一个 MMKV 实例
+*
+* 参数 - mmapID mmkv实例
+* 参数 - srcDir 恢复源目录
+*
+* 返回值 - Bool 恢复成功返回true，恢复失败返回false
+*/
+public static func restoreOneFromDirectory(mmapID: String, srcDir: String): Bool
+
+/*
+* 从 srcDir 恢复一个 MMKV 实例
+*
+* 参数 - mmapID mmkv实例
+* 参数 - srcDir 恢复源目录
+* 参数 - rootPath MMKV 自定义根路径
+*
+* 返回值 - Bool 恢复成功返回true，恢复失败返回false
+*/
+public static func restoreOneFromDirectory(mmapID: String, srcDir: String, rootPath: String): Bool
+
+/*
+* 将所有 MMKV 实例备份到 dstDir
+*
+* 参数 - dstDir 备份目标目录
+*
+* 返回值 - UInt64 成功备份 MMKV 个数
+*/
+public static func backupAllToDirectory(dstDir: String): UInt64
+
+/*
+* 将所有 MMKV 实例备份到 dstDir
+*
+* 参数 - dstDir 备份目标目录
+* 参数 - rootPath MMKV 自定义根路径
+*
+* 返回值 - UInt64 成功备份 MMKV 个数
+*/
+public static func backupAllToDirectory(dstDir: String, rootPath: String): UInt64
+
+/*
+* 从 srcDir 恢复所有 MMKV 实例
+*
+* 参数 - srcDir 恢复源目录
+*
+* 返回值 - UInt64 成功恢复 MMKV 个数
+*/
+public static func restoreAllFromDirectory(srcDir: String): UInt64
+
+/*
+* 从 srcDir 恢复所有 MMKV 实例
+*
+* 参数 - srcDir 恢复源目录
+* 参数 - rootPath MMKV 自定义根路径
+*
+* 返回值 - UInt64 成功恢复 MMKV 个数
+*/
+public static func restoreAllFromDirectory(srcDir: String, rootPath: String): UInt64
+```
+
+#### 9.2 示例
+
+```
+main(): Int64 {
+    var rootDir = "/tmp/mmkv"
+    var backupDir = "/tmp/mmkv_backup"
+    var ret = 0
+
+    MMKV.initializeMMKV(rootDir)
+    setValue("test/Encrypt")
+    MMKV.backupOneToDirectory("test/Encrypt", backupDir)
+    MMKV.restoreOneFromDirectory("test/Encrypt", backupDir)
+    var kv: MMKV = MMKV.mmkvWithID("test/Encrypt")
+    println(kv.getInt32("set1"))
+
+    setValue("test1")
+    setValue("test2")
+
+    var count = MMKV.backupAllToDirectory(backupDir)
+    if (count != 3) {
+        return -1
+    }
+    count = MMKV.restoreAllFromDirectory(backupDir)
+    if (count != 3) {
+        return -1
+    }
+    kv = MMKV.mmkvWithID("test1")
+    println(kv.getInt32("set1"))
+
+    return ret
+}
+```
+
+运行结果如下：
+
+```
+-444
+-444
+```
+
+### 10. 手动检查进程更改内容
+
+#### 10.1 主要接口
+
+```
+/*
+* 手动检查进程更改内容
+*/
+public func checkContentChanged(): Unit
+```
+
+### 11. log打印处理
+
+#### 11.1 主要接口
+
+```
+全局类型
+
+public type MMKVLogLevel = Int32
+public type MMKVRecoverStrategic = Int32
+public type MMKVErrorType = Int32
+
+全局变量
+public let MMKVLogDebug: MMKVLogLevel = 0 // not available for release/product build
+public let MMKVLogInfo: MMKVLogLevel = 1  // default level
+public let MMKVLogWarning: MMKVLogLevel = 2
+public let MMKVLogError: MMKVLogLevel = 3
+public let MMKVLogNone: MMKVLogLevel = 4 // special level used to disable all log messages
+
+/**
+ * The default strategic is to discard everything on errors.
+ */
+public let OnErrorDiscard: MMKVRecoverStrategic = 0
+/**
+ * The recover strategic will try to recover as much data as possible.
+ */
+public let OnErrorRecover: MMKVRecoverStrategic = 1
+
+/*
+* 设置 log 等级
+* 
+* 参数 - level log 等级
+*/
+public static func setLogLevel(level: MMKVLogLevel): Unit
+
+public let MMKVCRCCheckFail: MMKVErrorType = 0
+public let MMKVFileLength: MMKVErrorType = 1
+
+/*
+* 注册用于 MMKV 日志处理程序
+* 
+* 参数 - handler MMKV 的日志回调处理程序
+*/
+public static func registerHandler(handler: MMKVHandler): Unit
+
+/*
+* 注销 MMKV 日志处理程序
+*/
+public static func unregiserHandler(): Unit
+```
+
+#### 11.2 示例
+
+```
+func main(): Int64 {
+    var callbackHandler: MMKVHandler = MMKVHandler()
+    callbackHandler.mmkvLog = { level, file, line, function, message =>
+        println("r-${level} <${file}:${line}:${function}> ${message}")
+    }
+
+    callbackHandler.onMMKVCRCCheckFail = { mmapID =>
+        return OnErrorRecover
+    }
+
+    callbackHandler.onMMKVFileLengthError = { mmapID =>
+        return OnErrorRecover
+    }
+
+    callbackHandler.onMMKVContentChange = { mmapID =>
+        println("MMKV other process has changed content of :  ${mmapID}")
+    }
+
+    MMKV.registerHandler(callbackHandler)
+    MMKV.initializeMMKV("rootdir")
+    var kv: MMKV = MMKV.mmkvWithID("test_handler")
+    var ret = kv.set("registerHandler", "Hello, world!")
+    if (ret == false) {
+        return -1
+    }
+
+    MMKV.unregiserHandler()
+    kv.clearMemoryCache()
+    kv = MMKV.mmkvWithID("test_handler")
+    ret = kv.set("unregiserHandler", "Hello, world!")
+    if (ret == false) {
+        return -1
+    }
+
+    return 0
+}
+```
+
+运行结果如下：
+
+```
+Redirect logging [I] <MMKV.cpp:165:initialize> version v1.2.15, page size 4096, arch x86_64
+Redirect logging [I] <MMKV.cpp:208:initializeMMKV> root dir: rootdir
+Redirect logging [I] <MemoryFile.cpp:97:open> open fd[0x3], rootdir/test_handler
+Redirect logging [I] <MemoryFile.cpp:97:open> open fd[0x4], rootdir/test_handler.crc
+Redirect logging [I] <MMKV_IO.cpp:81:loadFromFile> loading [test_handler] with 67 actual size, file size 4096, InterProcess 0, meta info version:3
+Redirect logging [I] <MMKV_IO.cpp:86:loadFromFile> loading [test_handler] with crc 4287307393 sequence 1 version 3
+Redirect logging [I] <MMKV_IO.cpp:130:loadFromFile> loaded [test_handler] with 2 key-values
+[I] <MMKV.cpp:290::clearMemoryCache> clearMemoryCache [test_handler]
+[I] <MemoryFile.cpp:103::close> closing fd[0x3], rootdir/test_handler
+[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/test_handler
+[I] <MMKV_IO.cpp:81::loadFromFile> loading [test_handler] with 98 actual size, file size 4096, InterProcess 0, meta info version:3
+[I] <MMKV_IO.cpp:86::loadFromFile> loading [test_handler] with crc 3682461911 sequence 1 version 3
+[I] <MMKV_IO.cpp:130::loadFromFile> loaded [test_handler] with 2 key-values
+```
+
+### 12. 异常处理
+
+#### 12.1 主要接口
+
+```
+public class MMKVException <: Exception {
+    public init() {
+        super()
+    }
+    public init(messages: String) {
+        super(messages)
+    }
+}
+```
+
+#### 12.2 示例
+
+```
+main(): Unit {
+    try {
+        var kv = MMKV.mmkvWithID("test")
+    } catch (e: MMKVException) {
+        println(e)
+    }
+}
+```
+
+运行结果如下：
+
+```
+Exception: You should Call MMKV.initializeMMKV() first.
+```
+
+### 

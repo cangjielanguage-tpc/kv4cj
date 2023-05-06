@@ -440,6 +440,183 @@ void clearMemoryCache_c(MMKV *kv)
     }
 }
 
+void lock_c(MMKV *kv)
+{
+    if (kv) {
+        kv->lock();
+    }
+}
+
+void unlock_c(MMKV *kv)
+{
+    if (kv) {
+        kv->unlock();
+    }
+}
+
+bool tryLock_c(MMKV *kv)
+{
+    if (kv) {
+        return kv->try_lock();
+    }
+
+    return false;
+}
+
+// backup one MMKV instance from srcDir to dstDir
+// if srcDir is null, then backup from the root dir of MMKV
+bool backupOne(char *mmapID, char *dstDir, char *srcDir)
+{
+    #ifdef _WIN32
+        wstring strdstDir(char2wchar(dstDir));
+    #else
+        string strdstDir(dstDir);
+    #endif
+    if (srcDir) {
+    #ifdef _WIN32
+        wstring root(char2wchar(srcDir));
+    #else
+        string root(srcDir);
+    #endif
+        if (root.length() > 0) {
+            return MMKV::backupOneToDirectory(mmapID, strdstDir, &root);
+        }
+    }
+    return MMKV::backupOneToDirectory(mmapID, strdstDir);
+}
+
+// restore one MMKV instance from srcDir to dstDir
+// if dstDir is null, then restore to the root dir of MMKV
+bool restoreOne(char *mmapID, char *srcDir, char *dstDir)
+{
+    #ifdef _WIN32
+        wstring strSrcDir(char2wchar(srcDir));
+    #else
+        string strSrcDir(srcDir);
+    #endif
+    if (dstDir) {
+    #ifdef _WIN32
+        wstring root(char2wchar(dstDir));
+    #else
+        string root(dstDir);
+    #endif
+        if (root.length() > 0) {
+            return MMKV::restoreOneFromDirectory(mmapID, strSrcDir, &root);
+        }
+    }
+    return MMKV::restoreOneFromDirectory(mmapID, strSrcDir);
+}
+
+// backup all MMKV instance from srcDir to dstDir
+// if srcDir is null, then backup from the root dir of MMKV
+// return count of MMKV successfully backuped
+size_t backupAll(char *dstDir, char *srcDir)
+{
+    // historically Android mistakenly use mmapKey as mmapID
+    // makes everything tricky with customize root
+    #ifdef _WIN32
+        wstring strdstDir(char2wchar(dstDir));
+    #else
+        string strdstDir(dstDir);
+    #endif
+    if (srcDir) {
+    #ifdef _WIN32
+        wstring root(char2wchar(srcDir));
+    #else
+        string root(srcDir);
+    #endif
+        if (root.length() > 0) {
+            return MMKV::backupAllToDirectory(strdstDir, &root);
+        }
+    }
+    return MMKV::backupAllToDirectory(strdstDir);
+}
+
+// restore all MMKV instance from srcDir to dstDir
+// if dstDir is null, then restore to the root dir of MMKV
+// return count of MMKV successfully restored
+size_t restoreAll(char *srcDir, char *dstDir)
+{
+    // historically Android mistakenly use mmapKey as mmapID
+    // makes everything tricky with customize root
+    #ifdef _WIN32
+        wstring strSrcDir(char2wchar(srcDir));
+    #else
+        string strSrcDir(srcDir);
+    #endif
+    if (dstDir) {
+    #ifdef _WIN32
+        wstring root(char2wchar(dstDir));
+    #else
+        string root(dstDir);
+    #endif
+        if (root.length() > 0) {
+            return MMKV::restoreAllFromDirectory(strSrcDir, &root);
+        }
+    }
+    return MMKV::restoreAllFromDirectory(strSrcDir);
+}
+
+// check if content been changed by other process
+void checkContentChanged_c(MMKV *kv)
+{
+    if (kv) {
+        kv->checkContentChanged();
+    }
+}
+
+// MMKVLogInfo by default
+// pass MMKVLogNone to disable all logging
+void setLogLevel_c(MMKVLogLevel level)
+{
+    MMKV::setLogLevel(level);
+}
+
+static MMKVRecoverStrategic onMMKVError(const std::string &mmapID, MMKVErrorType errorType)
+{
+    if (errorType == MMKVCRCCheckFail) {
+        if (gCallbackHandler.onMMKVCRCCheckFail) {
+            MMKVRecoverStrategic ret = gCallbackHandler.onMMKVCRCCheckFail(mmapID.c_str());
+            return ret;
+        }
+    } else {
+        if (gCallbackHandler.onMMKVFileLengthError) {
+            MMKVRecoverStrategic ret = gCallbackHandler.onMMKVFileLengthError(mmapID.c_str());
+            return ret;
+        }
+    }
+    return OnErrorDiscard;
+}
+
+static void onMMKVContentChange(const string &mmapID)
+{
+    if (gCallbackHandler.onMMKVContentChange) {
+        gCallbackHandler.onMMKVContentChange(mmapID.c_str());
+    }
+}
+
+void setCallbackHandler(MMKVHandler handler)
+{
+    gCallbackHandler = handler;
+    if (gCallbackHandler.logHandler) {
+        MMKV::registerLogHandler(mmkvLog);
+    } else {
+        MMKV::unRegisterLogHandler();
+    }
+
+    if (gCallbackHandler.onMMKVCRCCheckFail || gCallbackHandler.onMMKVFileLengthError) {
+        MMKV::registerErrorHandler(onMMKVError);
+    } else {
+        MMKV::unRegisterErrorHandler();
+    }
+
+    if (gCallbackHandler.onMMKVContentChange) {
+        MMKV::registerContentChangeHandler(onMMKVContentChange);
+    } else {
+        MMKV::unRegisterContentChangeHandler();
+    }
+}
+
 // detect if the MMKV file is valid or not
 // Note: Don't use this to check the existence of the instance,
 // the return value is undefined if the file was never created.
@@ -461,6 +638,11 @@ bool isFileValid_c(const char *mmapID, char *relatePath)
 size_t pageSize_c()
 {
     return DEFAULT_MMAP_SIZE;
+}
+
+const char *version_c()
+{
+    return MMKV_VERSION;
 }
 
 #ifdef __cplusplus
