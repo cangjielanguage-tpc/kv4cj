@@ -700,17 +700,90 @@ main(): Int64 {
 * 返回值 - Int64
 */
 public static func pageSize(): Int64
+
+/*
+* 键值的大小消耗
+* 
+* 参数 - key 
+* 参数 - actualSize 是否获取实际使用大小
+* 返回值 - UInt64  返回的size大小
+*/
+public func getValueSize(key: String, actualSize: Bool): UInt64
+
+/*
+* 判断是否存在这个key-value
+* 
+* 参数 - key 
+* 返回值 - Bool  返回是否存在这个key
+*/
+public func containsKey(key: String): Bool
+
+/*
+* 获取key-value的数量
+* 
+* 返回值 - UInt64  返回键值对个数
+*/
+public func count(): UInt64
+
+/*
+* 获取总共的内存大小，文件大小 
+* 
+* 返回值 - UInt64  返回总共的内存大小
+*/
+public func totalSize(): UInt64
+
+/*
+* 获取实际使用大小 重复执行对同一个testmmapID的文件大小会越来越大，程序结束不会置零
+* 
+* 返回值 - UInt64  返回实际使用大小
+*/
+public func actualSize(): UInt64
+
+/*
+* 获取所有的key
+* 
+* 返回值 - HashSet<String>  返回所有key的HashSet
+*/
+public func allKeys():HashSet<String>
+
+/*
+* 获取获取m_mmapID
+* 
+* 返回值 - String  返回m_mmapID
+*/
+public func mmapID(): String
 ```
 
 #### 7.2 示例
 
 ```
 from mmkv4cj import mmkv.*
-
+public func allKeys_test00(kv:MMKV): Bool {
+    kv.set("set0", Float64(6437347329.943287))
+    kv.set("set1", "hello cangjie allKeys_00")
+    kv.set("set2", Int32(-444))
+    kv.set("set3", UInt64(8989898))
+    var set: HashSet<String> = HashSet<String>()
+    set.put("set0")
+    set.put("set1")
+    set.put("set2")
+    set.put("set3")
+    var allKeys_kv: HashSet<String> = kv.allKeys()
+    
+    if (allKeys_kv != set) {
+        return false
+    }
+    return true
+}
 main(): Unit {
     MMKV.initializeMMKV("rootdir")
     var kv = MMKV.mmkvWithID("test")
     println(MMKV.pageSize())
+    if (allKeys_test00(kv) != true) {
+        println("false")
+    } else {
+    	print("true")
+    }
 }
 ```
 
@@ -718,6 +791,7 @@ main(): Unit {
 
 ```
 4096
+true
 ```
 
 ### 8. 上锁解锁
@@ -1072,6 +1146,208 @@ main(): Unit {
 
 ```
 Exception: You should Call MMKV.initializeMMKV() first.
+```
+
+### 13 . 按key获取值并写到ptr内存
+
+#### 13.1 主要接口
+
+```
+/*
+* 开辟内存空间
+* 
+* 参数 - size  申请内存大小
+* 返回值 - UIntNative  开辟空间的首地址
+*/
+public func creatBuffer(size: UIntNative): UIntNative 
+
+/*
+* 根据key获取的值写到内存中。如果内存不够直接返回-1
+* 
+* 参数 - key 
+* 参数 - UIntPtrAddr 待写入的内存块地址 指针类型UIntNative整型地址
+* 参数 - size 内存大小
+* 返回值 - Int32  写入的大小
+*/
+public func writeValueToBuffer(key: String, UIntPtrAddr: UIntNative, size: Int32): Int32 
+
+/*
+* 释放内存空间
+* 
+* 参数 - UIntPtrAddr  释放内存的地址
+* 返回值 - Unit
+*/
+public func destoryBuffer(UIntPtrAddr: UIntNative): Unit
+
+/*
+* 把UIntNative类型的地址转换为CPointer<Unit>
+* 
+* 参数 - UIntPtrAddr 整型地址
+* 返回值 - CPointer<Unit>  返回的CPointer<Unit>类型地址
+*/
+public func CPtrCoercion(UIntPtrAddr: UIntNative): CPointer<Unit>
+```
+
+#### 13.2 示例
+
+```
+// EXEC: cjc %import-path %L %l %f
+// EXEC: ./main
+
+from mmkv4cj import mmkv.*
+from std import collection.*
+from std import format.*
+
+from std import core.*
+
+public func writeValueToBuffer_test00(kv:MMKV): Bool {
+    kv.set("set0", "hello cangjie writeValueToBuffer_00")
+    var p0 = kv.creatBuffer(200)
+    
+    var size = kv.writeValueToBuffer("set0", p0, 100)
+    var p0Temp = kv.CPtrCoercion(p0)
+    var p2:CString = CString(CPointer<UInt8>(p0Temp))
+    var str:String = p2.toString()
+    var str_input = String("hello cangjie writeValueToBuffer_00")
+    kv.destoryBuffer(p0)
+    if ((!str.equals(str_input)) && (size != 35)) {
+        return false
+    }
+    return true
+}
+
+public func writeValueToBuffer_test01(kv:MMKV): Bool {
+    kv.set("set1", Float64(6437347329.943287))
+    var p0 = kv.creatBuffer(50)
+    
+    var size = kv.writeValueToBuffer("set1", p0, 50)
+    var p0Temp = kv.CPtrCoercion(p0)
+    var p1 = unsafe { CPointer<Float64>(p0Temp) }
+    var i0 = kv.getFloat64("set1")
+    let p2: Float64 = unsafe { p1.read() }
+    kv.destoryBuffer(p0)
+    if (p2 != 6437347329.943287 && size != 8) {
+        return false
+    }
+    return true
+}
+
+main(): Int64 {
+    var ret = 0
+    MMKV.initializeMMKV("rootdir")
+    var kv: MMKV = MMKV.mmkvWithID("test")
+    if (writeValueToBuffer_test00(kv) != true) {
+        return -1
+    }
+    if (writeValueToBuffer_test01(kv) != true) {
+        return -1
+    }
+    return ret
+}
+```
+
+运行结果如下：
+
+```
+return 0
+```
+
+### 14 . 加密key-value
+
+#### 14.1 主要接口
+
+```
+/*
+* 获取加密秘钥
+* 
+* 返回值 - String  返回加密秘钥
+*/
+public func cryptKey(): String
+
+/*
+* 重置cryptKey加密密钥
+* 
+* 参数 - cryptKey 新的秘钥
+* 返回值 - Bool  返回是否重置成功
+*/
+public func reKey(cryptKey: String): Bool
+
+/*
+* 检查是否被改了秘钥，如果被改了，那么重置加密秘钥
+* 
+* 参数 - cryptKey 需要判断的秘钥
+* 返回值 - Unit
+*/
+public func checkReSetCryptKey(cryptKey: String): Unit
+```
+
+#### 14.2 示例
+
+```
+// EXEC: cjc %import-path %L %l %f
+// EXEC: ./main
+
+from mmkv4cj import mmkv.*
+from std import collection.*
+from std import format.*
+
+from std import core.*
+
+
+public func checkReSetCryptKey_test00(kv:MMKV): Bool {
+
+    kv.checkReSetCryptKey("") // nothing to do
+    kv.checkReSetCryptKey("rekeyrekey") // "setting new aes key"
+    var reKey_kvStr1: String = kv.cryptKey()
+    var s0 = String("rekeyrekey")
+    if (reKey_kvStr1 != s0) {
+        return false
+    }
+    kv.checkReSetCryptKey("rekeyrekey") // nothing to do
+    return true
+}
+
+public func checkReSetCryptKey_test01(kv:MMKV): Bool {
+
+    
+    kv.checkReSetCryptKey("") // "reset aes key"
+    
+    var reKey_kvStr0: String = kv.cryptKey()
+    var s0 = String("")
+    if (reKey_kvStr0 != s0) {
+        return false
+    }
+    kv.checkReSetCryptKey("XXXxxxrekey")
+
+    var reKey_kvStr1: String = kv.cryptKey()
+    var s1 = String("XXXxxxrekey")
+    if (reKey_kvStr1 != s1) {
+        
+        return false
+    }
+    return true
+}
+
+main(): Int64 {
+    var ret = 0
+    MMKV.initializeMMKV("rootdirreKey")
+
+    var kv0: MMKV = MMKV.mmkvWithID("testcheckReSetCryptKey00")
+    if (checkReSetCryptKey_test00(kv0) != true) {
+        return -1
+    }
+    var kv1: MMKV = MMKV.mmkvWithID("tescheckReSetCryptKey01", 1, "checkKeyXXXX")
+    if (checkReSetCryptKey_test01(kv1) != true) {
+        return -1
+    }
+    return ret
+}
+```
+
+运行结果如下：
+
+```
+return 0
 ```
 
 ### 

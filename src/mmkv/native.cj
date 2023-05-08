@@ -55,6 +55,21 @@ foreign {
     func isFileValid_c(mmapID: CString, rootPath: CString): Bool
     func pageSize_c(): Int64
 
+    func CPtrCoercion_c(Addr: UIntNative): CPointer<Unit>
+    func writeValueToBuffer_c(mmkv: UInt64, key: CString, ptr: CPointer<Unit>, size: Int32): Int32
+    func getValueSize_c(mmkv: UInt64, key: CString, actualSize: Bool): UInt64
+    func containsKey_c(mmkv: UInt64, key: CString): Bool
+    func count_c(mmkv: UInt64): UInt64
+    func totalSize_c(mmkv: UInt64): UInt64
+    func actualSize_c(mmkv: UInt64): UInt64
+    func allKeys_c(mmkv: UInt64): CPointer<DataList>
+    func mmapID_c(mmkv: UInt64): CString
+
+    func cryptKey_c(mmkv: UInt64): CString
+    func reKey_c(mmkv: UInt64, cryptKey: CString): Bool
+    func checkReSetCryptKey_c(mmkv: UInt64, cryptKey: CString): Bool
+
+
     func getSizeofSize_t(): Int64
     func malloc(size: UIntNative): CPointer<Unit>
     func free(ptr: CPointer<Unit>): Unit

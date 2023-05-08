@@ -64,6 +64,19 @@ extern void lock_c(MMKV *kv);
 extern void unlock_c(MMKV *kv);
 extern bool tryLock_c(MMKV *kv);
 extern void onExit_c();
+extern void *CPtrCoercion_c(unsigned long Addr);
+extern int32_t writeValueToBuffer_c(MMKV *kv, char* key, void *ptr, int32_t size);
+extern size_t getValueSize_c(MMKV *kv, char* key, bool actualSize);
+extern bool containsKey_c(MMKV *kv, char* key);
+extern size_t count_c(MMKV* kv);
+extern size_t totalSize_c(MMKV* kv);
+extern size_t actualSize_c(MMKV* kv);
+extern DataList *allKeys_c(MMKV* kv);
+extern char* mmapID_c(MMKV* kv);
+extern char *cryptKey_c(MMKV* kv);
+extern bool reKey_c(MMKV *kv, char *cryptKey);
+extern void checkReSetCryptKey_c(MMKV *kv, char *cryptKey);
+
 
 int memcpy_s(void *dest, uint32_t destsz, const void *src, uint32_t count)
 {
@@ -331,6 +344,63 @@ void testProcess() {
     }
 }
 
+void testwriteValueToBuffer()
+{
+    pid_t pid;
+    char *rootDir = "rootdir";
+    char *mmkvID = "process";
+
+    MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_MULTI_PROCESS, nullptr, nullptr);
+    setString_c(mmkv, "set00", "Hello, MMKV-示例 for CANGJIE");
+    char* char_mmid = (char*)malloc(100);
+    unsigned long Addr = (unsigned long)char_mmid;
+    CPtrCoercion_c(Addr);
+    writeValueToBuffer_c(mmkv, "set0", char_mmid, 50);
+    free(char_mmid);
+}
+
+void testGetInformation00()
+{
+    pid_t pid;
+    char *rootDir = "rootdir";
+    char *mmkvID = "process";
+
+    MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_MULTI_PROCESS, nullptr, nullptr);
+    setString_c(mmkv, "set00", "Hello, MMKV-示例 for CANGJIE");
+    getValueSize_c(mmkv, "set0", true);
+    containsKey_c(mmkv, "set0");
+    count_c(mmkv);
+    totalSize_c(mmkv);
+    actualSize_c(mmkv);
+    allKeys_c(mmkv);
+    mmapID_c(mmkv);
+    cryptKey_c(mmkv);
+    reKey_c(mmkv, "keykeykey");
+    checkReSetCryptKey_c(mmkv, "rekey");
+    
+}
+void testGetInformation01()
+{
+    pid_t pid;
+    char *rootDir = "rootdir";
+    char *mmkvID = "process";
+
+    MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_MULTI_PROCESS, nullptr, nullptr);
+    setString_c(mmkv, "set00", "Hello, MMKV-示例 for CANGJIE");
+    getValueSize_c(nullptr, "set0", true);
+    containsKey_c(nullptr, "set0");
+    count_c(nullptr);
+    totalSize_c(nullptr);
+    actualSize_c(nullptr);
+    allKeys_c(nullptr);
+    mmapID_c(nullptr);
+    cryptKey_c(nullptr);
+    reKey_c(nullptr, "keykeykey");
+    reKey_c(mmkv, nullptr);
+    
+    checkReSetCryptKey_c(mmkv, nullptr);
+    
+}
 void setup_mmkv_tests(void)
 {
     char *rootDir = "rootdir";
@@ -348,12 +418,17 @@ void setup_mmkv_tests(void)
     test_setHandler(handler);
     test_setAndGet();
     testCornetSize();
+    testwriteValueToBuffer();
+    testGetInformation00();
+    testGetInformation01();
     testProcess();
     handler = {};
     test_setHandler(handler);
     testBackup();
     testRestore();
     testClose();
+    
+
 }
 
 #ifdef __cplusplus

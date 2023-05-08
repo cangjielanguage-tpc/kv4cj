@@ -31,6 +31,7 @@ build/mmkv: $(APP_OBJ) $(TEST_OBJ)
 	$(CXX) -o $@ $^ $(APP_LDFAGS)
 
 clean:
-	rm -rf build/*
+	rm -rf build
+	mkdir -p build
 
 .PHONY: all clean
