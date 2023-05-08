@@ -31,6 +31,7 @@ foreign {
     func getString_c(mmkv: UInt64, key: CString): CString
     func getBytes_c(kv: UInt64, key: CString): CPointer<ByteArray>
     func getStringSet_c(kv: UInt64, key: CString): CPointer<DataList>
+
     func removeValuesForKeys_c(kv: UInt64, arrKeys: CPointer<DataList>): Unit
     func removeValueForKey_c(kv: UInt64, key: CString): Unit
     func clearAll_c(kv: UInt64): Unit
@@ -38,6 +39,19 @@ foreign {
     func close_c(kv: UInt64): Unit
     func sync_c(kv: UInt64, sync: Bool): Unit
     func clearMemoryCache_c(kv: UInt64): Unit
+
+    func lock_c(kv: UInt64): Unit
+    func unlock_c(kv: UInt64): Unit
+    func tryLock_c(kv: UInt64): Bool
+
+    func backupOne(mmapID: CString, dstDir: CString, srcDir: CString): Bool
+    func restoreOne(mmapID: CString, srcDir: CString, dstDir: CString): Bool
+    func backupAll(dstDir: CString, srcDir: CString): UInt64
+    func restoreAll(srcDir: CString, dstDir: CString): UInt64
+
+    func checkContentChanged_c(kv: UInt64): Unit
+    func setLogLevel_c(level: MMKVLogLevel): Unit
+    func setCallbackHandler(handler: MMKVHandler): Unit
     func isFileValid_c(mmapID: CString, rootPath: CString): Bool
     func pageSize_c(): Int64
 
