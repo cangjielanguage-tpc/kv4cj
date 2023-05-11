@@ -645,6 +645,126 @@ const char *version_c()
     return MMKV_VERSION;
 }
 
+
+void *CPtrCoercion_c(unsigned long Addr)
+{
+    return (void*)(Addr);
+}
+
+int32_t writeValueToBuffer_c(MMKV *kv, char* key, void *ptr, int32_t size)
+{
+    if (kv && key && ptr != NULL) {
+        string strkey(key);
+        return kv->writeValueToBuffer(strkey, ptr, size);
+    }
+    return -1;
+}
+
+size_t getValueSize_c(MMKV *kv, char* key, bool actualSize)
+{
+    if (kv && key) {
+        string strkey(key);
+        return kv->getValueSize(strkey, actualSize);
+    }
+    return 0;
+}
+
+bool containsKey_c(MMKV *kv, char* key)
+{
+    if (kv && key) {
+        string strkey(key);
+        return kv->containsKey(strkey);
+    }
+    return false;
+}
+
+size_t count_c(MMKV* kv)
+{
+    if (kv) {
+        return kv->count();
+    }
+    return 0;
+}
+
+size_t totalSize_c(MMKV* kv)
+{
+    if (kv) {
+        return kv->totalSize();
+    }
+    return 0;
+}
+
+size_t actualSize_c(MMKV* kv)
+{
+    if (kv) {
+        return kv->actualSize();
+    }
+    return 0;
+}
+
+DataList *allKeys_c(MMKV* kv)
+{
+    if (kv) {
+        vector<string> value = kv->allKeys();
+        return vector2array(value);
+    }
+    return NULL;
+}
+
+char* mmapID_c(MMKV* kv)
+{
+    if (kv) {
+        string str_mmid = kv->mmapID();
+        char* char_mmid = (char*)malloc(str_mmid.length() + 1);
+        if (char_mmid != NULL) {
+            memcpy(char_mmid, str_mmid.c_str(), str_mmid.length());
+            return char_mmid;
+        }
+    }
+    return NULL;
+}
+
+char *cryptKey_c(MMKV* kv)
+{
+    if (kv) {
+        string str_cryptkey = kv->cryptKey();
+        char *char_cryptkey = (char*)malloc(str_cryptkey.length() + 1);
+        if (char_cryptkey != NULL) {
+            memcpy(char_cryptkey, str_cryptkey.c_str(), str_cryptkey.length());
+            return char_cryptkey;
+        }
+    }
+    return NULL;
+}
+void checkReSetCryptKey_c(MMKV *kv, char *cryptKey);
+bool reKey_c(MMKV *kv, char *cryptKey)
+{
+    if (kv) {
+        if (cryptKey) {
+            string str_cryptKey0(cryptKey);
+            return kv->reKey(str_cryptKey0);
+        } else {
+            checkReSetCryptKey_c(kv, NULL);
+            return true;
+        }
+    }
+    return false;
+}
+
+void checkReSetCryptKey_c(MMKV *kv, char *cryptKey)
+{
+    if (kv) {
+        if (cryptKey) {
+            string str_cryptKey(cryptKey);
+            kv->checkReSetCryptKey(&str_cryptKey);
+        } else {
+            kv->checkReSetCryptKey(NULL);
+        }
+    }
+}
+
+
+
 #ifdef __cplusplus
 }
 #endif

@@ -660,4 +660,127 @@ public class MMKV {
     public static func pageSize(): Int64 {
         unsafe { pageSize_c() }
     }
+
+    
+    public func creatBuffer(size: UIntNative): UIntNative {
+        var CPtrAddr: CPointer<Unit> = unsafe { malloc(size) }
+        var UIntPtrAddr: UIntNative = CPtrAddr.toUIntNative()
+        return UIntPtrAddr
+    }
+    
+    public func CPtrCoercion(UIntPtrAddr: UIntNative): CPointer<Unit> {
+        return unsafe { CPtrCoercion_c(UIntPtrAddr) }
+    }
+    public func destoryBuffer(UIntPtrAddr: UIntNative): Unit {
+        var CPtrAddr: CPointer<Unit> = CPtrCoercion(UIntPtrAddr)
+        unsafe { free(CPtrAddr) }
+    }
+
+    /**
+     * Write the value of the key to the native buffer.
+     * @return The size written. Return -1 on any error.
+     */
+    public func writeValueToBuffer(key: String, UIntPtrAddr: UIntNative, size: Int32): Int32 {
+        var CPtrAddr: CPointer<Unit> = CPtrCoercion(UIntPtrAddr)
+        var ret_result = unsafe {writeValueToBuffer_c(mmkv, CString(key), CPtrAddr, size)}
+        return ret_result
+    }
+
+    /**
+     * Get the size consumption of the key's value.
+     * Note: might be a little bigger than value's length.
+     * @param key The key of the value.
+     * @param actualSize whether or not actual Size
+     */
+    public func getValueSize(key: String, actualSize: Bool): UInt64 {
+        return unsafe {getValueSize_c(mmkv, CString(key), actualSize)}
+    }
+
+    /**
+     * Check whether or not MMKV contains the key.
+     * @param key The key of the value.
+     */
+    public func containsKey(key: String): Bool {
+        return unsafe {containsKey_c(mmkv, CString(key))}
+    }
+
+    /**
+     * @return The total count of all the keys.
+     */
+    public func count(): UInt64 {
+        return unsafe {count_c(mmkv)}
+    }
+    
+    /**
+     * Get the size of the underlying file. Align to the disk block size, typically 4K for an Android device.
+     */
+    public func totalSize(): UInt64 {
+        return unsafe {totalSize_c(mmkv)}
+    }
+
+    /**
+     * Get the actual used size of the MMKV instance.
+     * This size might increase and decrease as MMKV doing insertion and full write back.
+     */
+    public func actualSize(): UInt64 {
+        return unsafe {actualSize_c(mmkv)}
+    }
+
+    /**
+     * @return All the keys.
+     */
+    public func allKeys():HashSet<String> {
+        var set = HashSet<String>()
+        let pDataList: CPointer<DataList> = unsafe { allKeys_c(mmkv) }
+        if (pDataList.isNotNull()) {
+            var dataList = unsafe { pDataList.read() }
+            let len: Int64 = Int64(dataList.size)
+            for (i in 0..len) {
+                var ptr = CPointer<CPointer<UIntNative>>(pDataList)
+                var cs = unsafe { CString(CPointer<UInt8>(ptr.read(i + 1))) }
+                set.put(cs.toString())
+            }
+
+            unsafe { free(CPointer<Unit>(pDataList)) }
+            return set
+        } else {
+            return set //HashSet<None<String>>
+        }
+    }
+
+    /**
+     * @return The unique ID of the MMKV instance.
+     */
+    public func mmapID(): String {
+        var ret_str: CString = unsafe {mmapID_c(mmkv)}
+        return ret_str.toString()
+    }
+
+    /**
+     * @return The encryption key (no more than 16 bytes).
+     */
+    public func cryptKey(): String {
+        var ret_str: CString = unsafe {cryptKey_c(mmkv)}
+        return ret_str.toString()
+    }
+
+    /**
+     * Transform plain text into encrypted text, or vice versa by passing a null encryption key.
+     * You can also change existing crypt key with a different cryptKey.
+     * @param cryptKey The new encryption key (no more than 16 bytes).
+     * @return True if success, otherwise False.
+     */
+    public func reKey(cryptKey: String): Bool {
+        return unsafe {reKey_c(mmkv, CString(cryptKey))}
+    }
+
+    /**
+     * Just reset the encryption key (will not encrypt or decrypt anything).
+     * Usually you should call this method after another process has {@link #reKey(String)} the multi-process MMKV instance.
+     * @param cryptKey The new encryption key (no more than 16 bytes).
+     */
+    public func checkReSetCryptKey(cryptKey: String): Unit {
+        unsafe {checkReSetCryptKey_c(mmkv, CString(cryptKey))}
+    }
+
 }
