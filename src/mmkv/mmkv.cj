@@ -664,6 +664,9 @@ public class MMKV {
     
     public func creatBuffer(size: UIntNative): UIntNative {
         var CPtrAddr: CPointer<Unit> = unsafe { malloc(size) }
+        if (CPtrAddr.isNull()) {
+                throw MMKVException("Malloc failed!")
+            }
         var UIntPtrAddr: UIntNative = CPtrAddr.toUIntNative()
         return UIntPtrAddr
     }
