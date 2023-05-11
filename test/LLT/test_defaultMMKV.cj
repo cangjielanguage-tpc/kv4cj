@@ -50,10 +50,18 @@ public func set_get_test(kv:MMKV): Bool {
     }
     return true
 }
+public func test_MMKVException01(): Unit {
+    try{
+            MMKVException()
+            MMKV.mmkvWithID("mmapID")
+        } catch (e:MMKVException){
+            println(e.message)
+        }
+}
 main() {
     var ret: Int32 = 0
+    test_MMKVException01()
     MMKV.initializeMMKV("rootdir")
-
     var kv0: MMKV = MMKV.mmkvWithID("mmapID")
     if (set_get_test(kv0) != true) {
         ret = -1
