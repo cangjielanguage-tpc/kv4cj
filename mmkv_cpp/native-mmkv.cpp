@@ -654,7 +654,7 @@ const char *version_c()
 }
 
 
-void *CPtrCoercion_c(unsigned long Addr)
+void *CPtrCoercion_c(uint64_t Addr)
 {
     return (void*)(Addr);
 }
