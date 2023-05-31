@@ -717,7 +717,9 @@ char* mmapID_c(MMKV* kv)
         string str_mmid = kv->mmapID();
         char* char_mmid = (char*)malloc(str_mmid.length() + 1);
         if (char_mmid != NULL) {
-            memcpy(char_mmid, str_mmid.c_str(), str_mmid.length());
+            if (strcpy_s(char_mmid, str_mmid.length() + 1, str_mmid.c_str()) != 0) {
+                    return NULL;
+            }
             return char_mmid;
         }
     }
@@ -730,7 +732,9 @@ char *cryptKey_c(MMKV* kv)
         string str_cryptkey = kv->cryptKey();
         char *char_cryptkey = (char*)malloc(str_cryptkey.length() + 1);
         if (char_cryptkey != NULL) {
-            memcpy(char_cryptkey, str_cryptkey.c_str(), str_cryptkey.length());
+            if (strcpy_s(char_cryptkey, str_cryptkey.length() + 1, str_cryptkey.c_str()) != 0) {
+                    return NULL;
+            }
             return char_cryptkey;
         }
     }
@@ -744,8 +748,8 @@ bool reKey_c(MMKV *kv, char *cryptKey)
             string str_cryptKey0(cryptKey);
             return kv->reKey(str_cryptKey0);
         } else {
-            checkReSetCryptKey_c(kv, NULL);
-            return true;
+            string str_cryptKey1("");
+            return kv->reKey(str_cryptKey1);
         }
     }
     return false;
