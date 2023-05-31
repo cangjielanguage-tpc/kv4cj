@@ -50,6 +50,29 @@ static void mmkvLog(MMKVLogLevel level, const char *file, int line, const char *
     }
 }
 
+static MMKVRecoverStrategic onMMKVError(const std::string &mmapID, MMKVErrorType errorType)
+{
+    if (errorType == MMKVCRCCheckFail) {
+        if (gCallbackHandler.onMMKVCRCCheckFail) {
+            MMKVRecoverStrategic ret = gCallbackHandler.onMMKVCRCCheckFail(mmapID.c_str());
+            return ret;
+        }
+    } else {
+        if (gCallbackHandler.onMMKVFileLengthError) {
+            MMKVRecoverStrategic ret = gCallbackHandler.onMMKVFileLengthError(mmapID.c_str());
+            return ret;
+        }
+    }
+    return OnErrorDiscard;
+}
+
+static void onMMKVContentChange(const string &mmapID)
+{
+    if (gCallbackHandler.onMMKVContentChange) {
+        gCallbackHandler.onMMKVContentChange(mmapID.c_str());
+    }
+}
+
 void initializeMMKV_c(char *rootDir, int logLevel, MMKVHandler handler)
 {
 #ifdef _WIN32
@@ -62,6 +85,14 @@ void initializeMMKV_c(char *rootDir, int logLevel, MMKVHandler handler)
         MMKV::initializeMMKV(strRootDir, (MMKVLogLevel)logLevel, mmkvLog);
     } else {
         MMKV::initializeMMKV(strRootDir, (MMKVLogLevel)logLevel, nullptr);
+    }
+
+    if (gCallbackHandler.onMMKVCRCCheckFail || gCallbackHandler.onMMKVFileLengthError) {
+        MMKV::registerErrorHandler(onMMKVError);
+    }
+
+    if (gCallbackHandler.onMMKVContentChange) {
+        MMKV::registerContentChangeHandler(onMMKVContentChange);
     }
 }
 
@@ -570,29 +601,6 @@ void checkContentChanged_c(MMKV *kv)
 void setLogLevel_c(MMKVLogLevel level)
 {
     MMKV::setLogLevel(level);
-}
-
-static MMKVRecoverStrategic onMMKVError(const std::string &mmapID, MMKVErrorType errorType)
-{
-    if (errorType == MMKVCRCCheckFail) {
-        if (gCallbackHandler.onMMKVCRCCheckFail) {
-            MMKVRecoverStrategic ret = gCallbackHandler.onMMKVCRCCheckFail(mmapID.c_str());
-            return ret;
-        }
-    } else {
-        if (gCallbackHandler.onMMKVFileLengthError) {
-            MMKVRecoverStrategic ret = gCallbackHandler.onMMKVFileLengthError(mmapID.c_str());
-            return ret;
-        }
-    }
-    return OnErrorDiscard;
-}
-
-static void onMMKVContentChange(const string &mmapID)
-{
-    if (gCallbackHandler.onMMKVContentChange) {
-        gCallbackHandler.onMMKVContentChange(mmapID.c_str());
-    }
 }
 
 void setCallbackHandler(MMKVHandler handler)
