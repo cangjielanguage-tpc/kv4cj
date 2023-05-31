@@ -958,6 +958,21 @@ public static func restoreAllFromDirectory(srcDir: String, rootPath: String): UI
 #### 9.2 示例
 
 ```
+from mmkv4cj import mmkv.*
+from std import fs.*
+
+func setValue(mmkvID: String): Unit {
+    var kv: MMKV = MMKV.mmkvWithID(mmkvID)
+    kv.set("set0", false)
+    kv.set("set1", Int32(-444))
+    kv.set("set2", UInt32(555))
+    kv.set("set3", Int64(-666))
+    kv.set("set4", UInt64(777))
+    kv.set("set5", Float32(0.888))
+    kv.set("set6", Float64(0.999))
+    kv.set("set7", "hello cangjie")
+}
+
 main(): Int64 {
     var rootDir = "/tmp/mmkv"
     var backupDir = "/tmp/mmkv_backup"
