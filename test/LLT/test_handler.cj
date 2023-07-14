@@ -3,7 +3,9 @@
 
 from mmkv4cj import mmkv.*
 from std import fs.*
-
+from std import unittest.*
+from std import unittest.testmacro.*
+@TestCase
 func test_handler01(): Int64 {
     var callbackHandler: MMKVHandler = MMKVHandler()
     callbackHandler.mmkvLog = { level, file, line, function, message =>
@@ -53,12 +55,12 @@ func test_handler01(): Int64 {
     return 0
 }
 
-main(): Int64 {
+main(): Unit {
     var ret = 0
     ret = test_handler01()
+    var temp: Bool = true
     if (ret == -1) {
-        return ret
+        temp = false
     }
-
-    return ret
+    @Assert(temp, true)
 }

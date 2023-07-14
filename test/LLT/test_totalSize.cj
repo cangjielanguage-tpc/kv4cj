@@ -2,13 +2,15 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
-
-public func totalSize_test00(kv:MMKV): Bool {
+@TestCase
+public func totalSize_test00(kv:MMKV): Unit {
     kv.set("set0", Float64(6437347329.943287))
     kv.set("set1", "hello cangjie totalSize_00")
     kv.set("set2", Int32(-444))
@@ -23,19 +25,13 @@ public func totalSize_test00(kv:MMKV): Bool {
     set.put("e")
     var ret = kv.set("set4", set)
     var totalSize_kv: UInt64 = kv.totalSize()
-    if (totalSize_kv != 4096) {
-        return false
-    }
-    return true
+    @Assert(totalSize_kv,4096)
+
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdirtotalSize")
     var kv: MMKV = MMKV.mmkvWithID("testtotalSize")
-    if (totalSize_test00(kv) != true) {
-        return -1
-    }
-    
-    return ret
+    totalSize_test00(kv)
+
 }

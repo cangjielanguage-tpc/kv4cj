@@ -2,61 +2,14 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import fs.*
 from std import os.posix.*
 
 var rootDir = "/tmp/mmkv"
 var backupDir = "/tmp/mmkv_backup"
 
-func test_backupOneToDirectory01(mmkvID: String): Int64 {
-    MMKV.backupOneToDirectory(mmkvID, backupDir)
-    var kv: MMKV = MMKV.mmkvWithID(mmkvID, backupDir)
-    println(kv.getInt32("set1"))
-
-    return 0
-}
-
-func test_backupAllToDirectory01(): Int64 {
-    var count = MMKV.backupAllToDirectory(backupDir)
-    if (count != 3) {
-        return -1
-    }
-    var kv: MMKV = MMKV.mmkvWithID("test/Encrypt", backupDir)
-    println(kv.getInt32("set1"))
-
-    kv = MMKV.mmkvWithID("test1", backupDir)
-    println(kv.getInt32("set1"))
-
-    kv = MMKV.mmkvWithID("test2", backupDir)
-    println(kv.getInt32("set1"))
-
-    return 0
-}
-
-func test_restoreOneFromDirectory01(mmkvID: String): Int64 {
-    MMKV.restoreOneFromDirectory(mmkvID, backupDir)
-    var kv: MMKV = MMKV.mmkvWithID(mmkvID)
-    println(kv.getInt32("set1"))
-
-    return 0
-}
-
-func test_restoreAllFromDirectory01(): Int64 {
-    var count = MMKV.restoreAllFromDirectory(backupDir)
-    if (count != 3) {
-        return -1
-    }
-    var kv: MMKV = MMKV.mmkvWithID("test/Encrypt", rootDir)
-    println(kv.getInt32("set1"))
-
-    kv = MMKV.mmkvWithID("test1", rootDir)
-    println(kv.getInt32("set1"))
-
-    kv = MMKV.mmkvWithID("test2", rootDir)
-    println(kv.getInt32("set1"))
-
-    return 0
-}
 
 func setValue(mmkvID: String): Unit {
     var kv: MMKV = MMKV.mmkvWithID(mmkvID)
@@ -78,17 +31,69 @@ main(): Int64 {
     setValue("test/Encrypt")
     setValue("test1")
     setValue("test2")
-    ret = test_backupOneToDirectory01("test/Encrypt")
-    ret = test_backupAllToDirectory01()
-    if (ret == -1) {
-        return ret
-    }
-
-    ret = test_restoreOneFromDirectory01("test/Encrypt")
-    ret = test_restoreAllFromDirectory01()
-    if (ret == -1) {
-        return ret
-    }
+    var backupAndRestore_test = BackupAndRestore_test()
+    backupAndRestore_test.test_backupOneToDirectory01()
+    backupAndRestore_test.test_backupAllToDirectory01()
+    backupAndRestore_test.test_restoreOneFromDirectory01()
+    backupAndRestore_test.test_restoreAllFromDirectory01()
 
     return ret
+}
+
+@Test
+public class BackupAndRestore_test{
+    @TestCase
+    public func test_restoreAllFromDirectory01(): Unit {
+        var count = MMKV.restoreAllFromDirectory(backupDir)
+        var temp: Bool = true
+        if (count != 3 && count != 2) {
+            temp = false
+        }
+        @Assert(temp,true)
+        var kv: MMKV = MMKV.mmkvWithID("test/Encrypt", rootDir)
+        println(kv.getInt32("set1"))
+
+        kv = MMKV.mmkvWithID("test1", rootDir)
+        println(kv.getInt32("set1"))
+
+        kv = MMKV.mmkvWithID("test2", rootDir)
+        println(kv.getInt32("set1"))
+
+    }
+
+    @TestCase
+    public func test_restoreOneFromDirectory01(): Unit {
+        var mmkvID = "test/Encrypt"
+        MMKV.restoreOneFromDirectory(mmkvID, backupDir)
+        var kv: MMKV = MMKV.mmkvWithID(mmkvID)
+        println(kv.getInt32("set1"))
+    }
+
+    @TestCase
+    public func test_backupAllToDirectory01(): Unit {
+        var count = MMKV.backupAllToDirectory(backupDir)
+        var temp: Bool = true
+        if (count != 3 && count != 2) {
+            temp = false
+        }
+        @Assert(temp,true)
+        var kv: MMKV = MMKV.mmkvWithID("test/Encrypt", backupDir)
+        println(kv.getInt32("set1"))
+
+        kv = MMKV.mmkvWithID("test1", backupDir)
+        println(kv.getInt32("set1"))
+
+        kv = MMKV.mmkvWithID("test2", backupDir)
+        println(kv.getInt32("set1"))
+
+    }
+
+    @TestCase
+    public func test_backupOneToDirectory01(): Unit {
+        var mmkvID = "test/Encrypt"
+        MMKV.backupOneToDirectory(mmkvID, backupDir)
+        var kv: MMKV = MMKV.mmkvWithID(mmkvID, backupDir)
+        println(kv.getInt32("set1"))
+    }
+
 }

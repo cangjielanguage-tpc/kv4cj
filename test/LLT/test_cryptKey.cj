@@ -2,43 +2,33 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
-
-public func cryptKey_test00(kv:MMKV): Bool {
+@TestCase
+public func cryptKey_test00(kv:MMKV): Unit {
 
     var cryptKey_kvStr: String = kv.cryptKey()
     var s0 = String("")
-    if (cryptKey_kvStr != s0) {
-        return false
-    }
-    return true
+    @Assert(cryptKey_kvStr, s0)
 }
-
-public func cryptKey_test01(kv:MMKV): Bool {
+@TestCase
+public func cryptKey_test01(kv:MMKV): Unit {
 
     var cryptKey_kvStr: String = kv.cryptKey()
     var s0 = String("cryptKeyXXXX")
-    if (cryptKey_kvStr != s0) {
-        return false
-    }
-    return true
+    @Assert(cryptKey_kvStr, s0)
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdircryptKey")
 
     var kv0: MMKV = MMKV.mmkvWithID("testcryptKey0")
-    if (cryptKey_test00(kv0) != true) {
-        return -1
-    }
+    cryptKey_test00(kv0)
     var kv1: MMKV = MMKV.mmkvWithID("testcryptKey1", 1, "cryptKeyXXXX")
-    if (cryptKey_test01(kv1) != true) {
-        return -1
-    }
-    return ret
+    cryptKey_test01(kv1)
 }

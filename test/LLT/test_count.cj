@@ -2,13 +2,15 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
-
-public func count_test00(kv:MMKV): Bool {
+@TestCase
+public func count_test00(kv:MMKV): Unit {
     kv.set("set0", Float64(6437347329.943287))
     kv.set("set1", "hello cangjie count_00")
     kv.set("set2", Int32(-444))
@@ -21,22 +23,13 @@ public func count_test00(kv:MMKV): Bool {
     set.put("J")
     set.put("i")
     set.put("e")
-    var ret = kv.set("set4", set)
+    kv.set("set4", set)
     var count_kv: UInt64 = kv.count()
-    if (count_kv != 5) {
-        
-        return false
-    }
-    return true
+    @Assert(count_kv, 5)
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdircount")
     var kv: MMKV = MMKV.mmkvWithID("testcount")
-    if (count_test00(kv) != true) {
-        return -1
-    }
-    
-    return ret
+    count_test00(kv)
 }

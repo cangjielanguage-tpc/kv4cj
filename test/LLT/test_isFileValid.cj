@@ -2,35 +2,30 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 
-func test_isFileValid01(kv: MMKV): Int64 {
+@TestCase
+func test_isFileValid01(kv: MMKV): Unit {
     for (i in 0..100) {
         var key = "key-" + i.toString()
         var value = "string-" + i.toString()
         var ret = kv.set(key, value)
-        if (ret == false) {
-            return -1
-        }
+        @Assert(ret, true)
+       
     }
-
+    var temp: Bool = true
     if (!MMKV.isFileValid("test_isFileValid")) {
-        return -1
+        temp = false
     }
-
+    @Assert(temp, true)
     kv.clearMemoryCache()
     MMKV.isFileValid("test_isFileValid")
 
-    return 0
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir")
     var kv: MMKV = MMKV.mmkvWithID("test_isFileValid")
-    ret = test_isFileValid01(kv)
-    if (ret == -1) {
-        return ret
-    }
-
-    return ret
+    test_isFileValid01(kv)
 }

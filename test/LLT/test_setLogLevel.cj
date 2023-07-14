@@ -2,28 +2,21 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import fs.*
 
-func test_setLogLevel01(): Int64 {
+@TestCase
+func test_setLogLevel01(): Unit {
     var kv: MMKV = MMKV.mmkvWithID("test_setLogLevel01")
     var ret = kv.set("NonEmptyKey", "Hello, world!")
-    if (ret == false) {
-        return -1
-    }
-
+    @Assert(ret, true)
+    
     kv.close()
-
-    return 0
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir")
     MMKV.setLogLevel(MMKVLogNone)
-    ret = test_setLogLevel01()
-    if (ret == -1) {
-        return ret
-    }
-
-    return ret
+    test_setLogLevel01()
 }

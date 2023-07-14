@@ -2,30 +2,25 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
-
-public func mmapID_test00(kv:MMKV): Bool {
+@TestCase
+public func mmapID_test00(kv:MMKV): Unit {
     
     var mmapID_kvStr: String = kv.mmapID()
     var s0 = String("testmmapID")
     println(mmapID_kvStr)
-    if (mmapID_kvStr != s0) {
-        return false
-    }
-    return true
+    @Assert(mmapID_kvStr, s0)
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdirmmapID")
     var kv: MMKV = MMKV.mmkvWithID("testmmapID")
-    if (mmapID_test00(kv) != true) {
-        return -1
-    }
+    mmapID_test00(kv)
     
-    return ret
 }

@@ -36,7 +36,7 @@ public type ContentChangeHandler = CFunc<(CString) -> Unit>
  * Callback handler for MMKV.
  * Callback is called on the operating thread of the MMKV instance.
  */
-@c
+@C
 public struct MMKVHandler {
     /**
      * Log Redirecting.

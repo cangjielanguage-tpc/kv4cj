@@ -2,25 +2,28 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
-
-public func containsKey_test00(kv:MMKV): Bool {
+@TestCase
+public func containsKey_test00(kv:MMKV): Unit {
     kv.set("set0", "hello cangjie containsKey_00")
     
     var ckey0:Bool = kv.containsKey("set0")
 
     var ckey1:Bool = kv.containsKey("set1")
+    var temp: Bool = true
     if (ckey1 || !ckey0) {
-        return false
+        temp = false
     }
-    return true
+    @Assert(temp, true)
 }
 
-
-public func containsKey_test01(kv:MMKV): Bool {
+@TestCase
+public func containsKey_test01(kv:MMKV): Unit {
     kv.set("set2", Float64(6437347329.943287))
     
     
@@ -28,21 +31,16 @@ public func containsKey_test01(kv:MMKV): Bool {
 
     var ckey1:Bool = kv.containsKey("set0")
     var ckey2:Bool = kv.containsKey("set3")
+    var temp: Bool = true
     if (!ckey1 || !ckey0 || ckey2) {
-        return false
+        temp = false
     }
-    return true
+    @Assert(temp, true)
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdircontainsKey")
     var kv: MMKV = MMKV.mmkvWithID("testcontainsKey")
-    if (containsKey_test00(kv) != true) {
-        return -1
-    }
-    if (containsKey_test01(kv) != true) {
-        return -1
-    }
-    return ret
+    containsKey_test00(kv)
+    containsKey_test01(kv)
 }
