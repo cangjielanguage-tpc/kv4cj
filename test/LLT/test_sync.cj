@@ -2,27 +2,21 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 
-func test_close01(): Int64 {
+@TestCase
+func test_close01(): Unit {
     var kv: MMKV = MMKV.mmkvWithID("test_sync")
     var ret = kv.set("NonEmptyKey", "Hello, world!")
-    if (ret == false) {
-        return -1
-    }
 
+    @Assert(ret,true)
     kv.sync()
     kv.async()
 
-    return 0
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir")
-    ret = test_close01()
-    if (ret == -1) {
-        return ret
-    }
-
-    return ret
+    test_close01()
 }

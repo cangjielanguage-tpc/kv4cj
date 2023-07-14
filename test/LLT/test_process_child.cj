@@ -1,26 +1,25 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
+from std import time.*
+from std import sync.*
 
-func test_thread01(): Int64 {
+@TestCase
+func test_thread01(): Unit {
     var kv: MMKV = MMKV.mmkvWithID("test_thread01", MMKV_MULTI_PROCESS)
     kv.lock()
     kv.set("threadFunction1", "threadFunction1")
     var s = kv.getString("threadFunction1")
     println(s)
-    sleep(2 * 1000 * 1000 * 1000)
+    sleep(2 * Duration.second)
     kv.unlock()
 
-    return 0
+    @Assert(true, true)
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir", MMKVLogNone)
-    ret = test_thread01()
-    if (ret == -1) {
-        return ret
-    }
-
-    return ret
+    test_thread01()
 }

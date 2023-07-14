@@ -2,57 +2,49 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
 
-public func checkReSetCryptKey_test00(kv:MMKV): Bool {
-
-    kv.checkReSetCryptKey("") // nothing to do
-    kv.checkReSetCryptKey("rekeyrekey") // "setting new aes key"
-    var reKey_kvStr1: String = kv.cryptKey()
-    var s0 = String("rekeyrekey")
-    if (reKey_kvStr1 != s0) {
-        return false
-    }
-    kv.checkReSetCryptKey("rekeyrekey") // nothing to do
-    return true
-}
-
-public func checkReSetCryptKey_test01(kv:MMKV): Bool {
-
-    
-    kv.checkReSetCryptKey("") // "reset aes key"
-    
-    var reKey_kvStr0: String = kv.cryptKey()
-    var s0 = String("")
-    if (reKey_kvStr0 != s0) {
-        return false
-    }
-    kv.checkReSetCryptKey("XXXxxxrekey")
-
-    var reKey_kvStr1: String = kv.cryptKey()
-    var s1 = String("XXXxxxrekey")
-    if (reKey_kvStr1 != s1) {
-        
-        return false
-    }
-    return true
-}
-
 main(): Int64 {
-    var ret = 0
+    var ret = 0 
     MMKV.initializeMMKV("rootdirreKey")
-
-    var kv0: MMKV = MMKV.mmkvWithID("testcheckReSetCryptKey00")
-    if (checkReSetCryptKey_test00(kv0) != true) {
-        return -1
-    }
-    var kv1: MMKV = MMKV.mmkvWithID("tescheckReSetCryptKey01", 1, "checkKeyXXXX")
-    if (checkReSetCryptKey_test01(kv1) != true) {
-        return -1
-    }
+    var checkReSetCryptKey_test = CheckReSetCryptKey_test()
+    checkReSetCryptKey_test.checkReSetCryptKey_test00()
+    checkReSetCryptKey_test.checkReSetCryptKey_test01()
+    
     return ret
+}
+
+@Test
+public class CheckReSetCryptKey_test{
+    @TestCase
+    public func checkReSetCryptKey_test00(): Unit {
+        var kv: MMKV = MMKV.mmkvWithID("testcheckReSetCryptKey00")
+        kv.checkReSetCryptKey("") // nothing to do
+        kv.checkReSetCryptKey("rekeyrekey") // "setting new aes key"
+        var reKey_kvStr1: String = kv.cryptKey()
+        var s0 = String("rekeyrekey")
+        @Assert(s0,reKey_kvStr1)
+        kv.checkReSetCryptKey("rekeyrekey") // nothing to do
+    }
+    @TestCase
+    public func checkReSetCryptKey_test01(): Unit {
+        var kv: MMKV = MMKV.mmkvWithID("tescheckReSetCryptKey01", 1, "checkKeyXXXX")
+        kv.checkReSetCryptKey("") // "reset aes key"
+    
+        var reKey_kvStr0: String = kv.cryptKey()
+        var s0 = String("")
+        @Assert(s0,reKey_kvStr0)
+        
+        kv.checkReSetCryptKey("XXXxxxrekey")
+
+        var reKey_kvStr1: String = kv.cryptKey()
+        var s1 = String("XXXxxxrekey")
+        @Assert(s1,reKey_kvStr1)
+    }
 }

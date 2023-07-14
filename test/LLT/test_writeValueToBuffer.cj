@@ -2,12 +2,15 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
-public func writeValueToBuffer_test00(kv:MMKV): Bool {
+@TestCase
+public func writeValueToBuffer_test00(kv:MMKV): Unit {
     kv.set("set0", "hello cangjie writeValueToBuffer_00")
     var p0 = kv.creatBuffer(200)
     
@@ -17,13 +20,13 @@ public func writeValueToBuffer_test00(kv:MMKV): Bool {
     var str:String = p2.toString()
     var str_input = String("hello cangjie writeValueToBuffer_00")
     kv.destoryBuffer(p0)
-    if ((!str.equals(str_input)) && (size != 35)) {
-        return false
-    }
-    return true
+
+    let strBool = (!str.equals(str_input)) && (size != 35)
+    @Assert(strBool,false)
 }
 
-public func writeValueToBuffer_test01(kv:MMKV): Bool {
+@TestCase
+public func writeValueToBuffer_test01(kv:MMKV): Unit {
     kv.set("set1", Float64(6437347329.943287))
     var p0 = kv.creatBuffer(50)
     
@@ -33,22 +36,15 @@ public func writeValueToBuffer_test01(kv:MMKV): Bool {
     var i0 = kv.getFloat64("set1")
     let p2: Float64 = unsafe { p1.read() }
     kv.destoryBuffer(p0)
-    if (p2 != 6437347329.943287 && size != 8) {
-        return false
-    }
-    return true
+
+    let strBool = (p2 != 6437347329.943287 && size != 8)
+    @Assert(strBool,false)
+
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir")
     var kv: MMKV = MMKV.mmkvWithID("test")
-    if (writeValueToBuffer_test00(kv) != true) {
-        return -1
-    }
-    if (writeValueToBuffer_test01(kv) != true) {
-        return -1
-    }
-    
-    return ret
+    writeValueToBuffer_test00(kv)
+    writeValueToBuffer_test01(kv)
 }

@@ -2,74 +2,58 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 from std import collection.*
 from std import format.*
 
 from std import core.*
 
-
-public func reKey_test00(kv:MMKV): Bool {
+@TestCase
+public func reKey_test00(kv:MMKV): Unit {
 
     var rekeybool: Bool = kv.reKey("rekeyrekey")
-    if (!rekeybool) {
-        return false
-    }
+    @Assert(rekeybool, true)
+   
     var reKey_kvStr1: String = kv.cryptKey()
     var s0 = String("rekeyrekey")
-    if (reKey_kvStr1 != s0) {
-        return false
-    }
+    
+    @Assert(reKey_kvStr1 == s0, true)
+    
     var rekeybool1: Bool = kv.reKey("")
-    if (!rekeybool1) {
-        return false
-    }
+    @Assert(rekeybool1, true)
     var reKey_kvStr: String = kv.cryptKey()
 
     var s01 = String("")
-    if (reKey_kvStr != s01) {
-        return false
-    }
+    @Assert(reKey_kvStr == s01, true)
+    
     kv.checkReSetCryptKey("")
     var rekeybool11: Bool = kv.reKey("XXXxxxrekey")
-    if (!rekeybool11) {
-        return false
-    }
-    return true
+    @Assert(rekeybool11, true)
+    
 }
 
-public func reKey_test01(kv:MMKV): Bool {
+@TestCase
+public func reKey_test01(kv:MMKV): Unit {
 
     kv.reKey("")
     var rekeybool11: Bool = kv.reKey("XXXxxxrekey")
-    if (!rekeybool11) {
-        return false
-    }
+    @Assert(rekeybool11, true)
+    
     var rekeybool: Bool = kv.reKey("XXXxxxrekey")
-    if (!rekeybool) {
-        return false
-    }
+    @Assert(rekeybool, true)
 
     var reKey_kvStr1: String = kv.cryptKey()
     var s0 = String("XXXxxxrekey")
-    if (reKey_kvStr1 != s0) {
-        return false
-    }
-
-
-    return true
+    @Assert(reKey_kvStr1 == s0, true)
+    
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdirreKey")
 
     var kv0: MMKV = MMKV.mmkvWithID("testreKey0")
-    if (reKey_test00(kv0) != true) {
-        return -1
-    }
+    reKey_test00(kv0)
     var kv1: MMKV = MMKV.mmkvWithID("testreKey1", 1, "reKeyXXXX")
-    if (reKey_test01(kv1) != true) {
-        return -1
-    }
-    return ret
+    reKey_test01(kv1)
 }

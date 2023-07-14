@@ -19,13 +19,13 @@ public let MMKV_SINGLE_PROCESS: MMKVMode = 0x1
  */
 public let MMKV_MULTI_PROCESS: MMKVMode = 0x2
 
-@c
+@C
 struct ByteArray {
     var len: UIntNative = 0
     var data: CPointer<Byte> = CPointer<Byte>()
 }
 
-@c
+@C
 struct DataList {
     var size: UIntNative = 0
     var data: CPointer<UIntNative> = CPointer<UIntNative>()
@@ -80,7 +80,11 @@ public class MMKV {
      */
     public static func initializeMMKV(rootDir: String, logLevel: MMKVLogLevel, handler: MMKVHandler): Unit {
         gCallbackHandler = handler
-        unsafe { initializeMMKV_c(CString(rootDir), logLevel, gCallbackHandler) }
+        unsafe {
+            let cstr = LibC.mallocCString(rootDir)
+            initializeMMKV_c(cstr, logLevel, gCallbackHandler)
+            LibC.free(cstr)
+        }
         MMKV.rootDir = rootDir
     }
 
@@ -136,7 +140,12 @@ public class MMKV {
      * @return An MMKV instance.
      */
     public static func defaultMMKV(mode: UInt32, cryptKey: String): MMKV {
-        let kv: UInt64 = unsafe { defaultMMKV_c(mode, CString(cryptKey)) }
+        var kv: UInt64 = 0
+        unsafe {
+            let cstr = LibC.mallocCString(cryptKey)
+            kv = defaultMMKV_c(mode, cstr)
+            LibC.free(cstr)
+        }
         return checkMMKVHandle(kv, "mmkv.default")
     }
 
@@ -147,10 +156,15 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String): MMKV {
         checkRootDir()
+        var kv: UInt64 = 0
         let mode: UInt32 = MMKV_SINGLE_PROCESS
-        let cryptKey = CPointer<UInt8>()
-        let rootPath = CPointer<UInt8>()
-        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        let cryptKey = CString(CPointer<UInt8>())
+        let rootPath = CString(CPointer<UInt8>())
+        unsafe {
+            let cstr = LibC.mallocCString(mmapID)
+            kv = mmkvWithID_c(cstr, mode, cryptKey, rootPath)
+            LibC.free(cstr)
+        }
         return checkMMKVHandle(kv, mmapID)
     }
 
@@ -162,9 +176,14 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, mode: MMKVMode): MMKV {
         checkRootDir()
-        let cryptKey = CPointer<UInt8>()
-        let rootPath = CPointer<UInt8>()
-        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        var kv: UInt64 = 0
+        let cryptKey = CString(CPointer<UInt8>())
+        let rootPath = CString(CPointer<UInt8>())
+        unsafe {
+            let cstr = LibC.mallocCString(mmapID)
+            kv = mmkvWithID_c(cstr, mode, cryptKey, rootPath)
+            LibC.free(cstr)
+        }
         return checkMMKVHandle(kv, mmapID)
     }
 
@@ -177,8 +196,15 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String): MMKV {
         checkRootDir()
-        let rootPath = CPointer<UInt8>()
-        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        var kv: UInt64 = 0
+        let rootPath = CString(CPointer<UInt8>())
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrCryptKey = LibC.mallocCString(cryptKey)
+            kv = mmkvWithID_c(cstrMmapID, mode, cstrCryptKey, rootPath)
+            LibC.free(cstrMmapID)
+            LibC.free(cstrCryptKey)
+        }
         return checkMMKVHandle(kv, mmapID)
     }
 
@@ -190,9 +216,16 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, rootPath: String): MMKV {
         checkRootDir()
+        var kv: UInt64 = 0
         let mode: UInt32 = MMKV_SINGLE_PROCESS
-        let cryptKey = CPointer<UInt8>()
-        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        let cryptKey = CString(CPointer<UInt8>())
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            kv = mmkvWithID_c(cstrMmapID, mode, cryptKey, cstrRootPath)
+            LibC.free(cstrMmapID)
+            LibC.free(cstrRootPath)
+        }
         return checkMMKVHandle(kv, mmapID)
     }
 
@@ -206,46 +239,98 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String, rootPath: String): MMKV {
         checkRootDir()
-        let kv: UInt64 = unsafe { mmkvWithID_c(CString(mmapID), mode, CString(cryptKey), CString(rootPath)) }
+        var kv: UInt64 = 0
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrCryptKey = LibC.mallocCString(cryptKey)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            kv = mmkvWithID_c(cstrMmapID, mode, cstrCryptKey, cstrRootPath)
+            LibC.free(cstrMmapID)
+            LibC.free(cstrCryptKey)
+            LibC.free(cstrRootPath)
+        }
         return checkMMKVHandle(kv, mmapID)
     }
 
     public func set(key: String, value: Bool): Bool {
-        unsafe { setBool_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setBool_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func set(key: String, value: Int32): Bool {
-        var ret: Bool = unsafe { setInt32_t_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setInt32_t_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
         return ret
     }
 
     public func set(key: String, value: UInt32): Bool {
-        var ret: Bool = unsafe { setUint32_t_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setUint32_t_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
         return ret
     }
 
     public func set(key: String, value: Int64): Bool {
-        var ret: Bool = unsafe { setInt64_t_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setInt64_t_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
         return ret
     }
 
     public func set(key: String, value: UInt64): Bool {
-        var ret: Bool = unsafe { setUint64_t_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setUint64_t_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
         return ret
     }
 
     public func set(key: String, value: Float32): Bool {
-        var ret: Bool = unsafe { setFloat_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setFloat_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
         return ret
     }
 
     public func set(key: String, value: Float64): Bool {
-        var ret: Bool = unsafe { setDouble_c(mmkv, CString(key), value) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setDouble_c(mmkv, cstr, value)
+            LibC.free(cstr)
+        }
         return ret
     }
 
     public func set(key: String, value: String): Bool {
-        var ret: Bool = unsafe { setString_c(mmkv, CString(key), CString(value)) }
+        var ret: Bool
+        unsafe {
+            let cstrKey = LibC.mallocCString(key)
+            let cstrValue =LibC.mallocCString(value)
+            ret = setString_c(mmkv, cstrKey, cstrValue)
+            LibC.free(cstrKey)
+            LibC.free(cstrValue)
+        }
         return ret
     }
 
@@ -260,9 +345,11 @@ public class MMKV {
         arr.data = CPointer<Byte>(ptrValue.pointer)
         unsafe { ptrArr.write(arr) }
 
-        let ret = unsafe { setBytes_c(mmkv, CString(key), ptrArr) }
-
+        var ret: Bool
         unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setBytes_c(mmkv, cstr, ptrArr)
+            LibC.free(cstr)
             releaseArrayRawData(ptrValue)
             free(CPointer<Unit>(ptrArr))
         }
@@ -286,8 +373,11 @@ public class MMKV {
                 var element = itset.next()
                 match (element) {
                     case Some(v) =>
-                        var ptr = unsafe { v.toCArray() }
-                        unsafe { pList.write(i + 1, ptr.toUIntNative()) }
+                        unsafe {
+                            let cstr = LibC.mallocCString(v)
+                            var ptr = cstr.getChars()
+                            pList.write(i + 1, ptr.toUIntNative())
+                        }
                     case None => break
                 }
             }
@@ -300,13 +390,17 @@ public class MMKV {
             unsafe { pDataList.write(dataList) }
         }
 
-        let ret = unsafe { setStringSet_c(mmkv, CString(key), pDataList) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = setStringSet_c(mmkv, cstr, pDataList)
+            LibC.free(cstr)
+        }
 
         if (!value.isEmpty()) {
             for (i in 0..value.size) {
                 var pList = CPointer<CPointer<UIntNative>>(pDataList)
-                var ptr = unsafe { pList.read(i + 1) }
-                unsafe { free(CPointer<Unit>(ptr)) }
+                unsafe { pList.read(i + 1).asResource().close() }
             }
         }
         unsafe{ free(CPointer<Unit>(pDataList)) }
@@ -316,38 +410,86 @@ public class MMKV {
     }
 
     public func getBool(key: String, defaultValue!: Bool = false): Bool {
-        unsafe { getBool_c(mmkv, CString(key), defaultValue) }
+        var ret: Bool
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getBool_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getInt32(key: String, defaultValue!: Int32 = 0): Int32 {
-        return unsafe { getInt32_c(mmkv, CString(key), defaultValue) }
+        var ret: Int32
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getInt32_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getUInt32(key: String, defaultValue!: UInt32 = 0): UInt32 {
-        return unsafe { getUInt32_c(mmkv, CString(key), defaultValue) }
+        var ret: UInt32
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getUInt32_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getInt64(key: String, defaultValue!: Int64 = 0): Int64 {
-        return unsafe { getInt64_c(mmkv, CString(key), defaultValue) }
+        var ret: Int64
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getInt64_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getUInt64(key: String, defaultValue!: UInt64 = 0): UInt64 {
-        return unsafe { getUInt64_c(mmkv, CString(key), defaultValue) }
+        var ret: UInt64
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getUInt64_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getFloat32(key: String, defaultValue!: Float32 = 0.0): Float32 {
-        return unsafe { getFloat_c(mmkv, CString(key), defaultValue) }
+        var ret: Float32
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getFloat_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getFloat64(key: String, defaultValue!: Float64 = 0.0): Float64 {
-        return unsafe { getDouble_c(mmkv, CString(key), defaultValue) }
+        var ret: Float64
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ret = getDouble_c(mmkv, cstr, defaultValue)
+            LibC.free(cstr)
+        }
+        return ret
     }
 
     public func getString(key: String, defaultValue: String): String {
-        var ptr: CString = unsafe { getString_c(mmkv, CString(key)) }
+        var ptr: CString
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ptr = getString_c(mmkv, cstr)
+            LibC.free(cstr)
+        }
+        // var ptr: CString = unsafe { getString_c(mmkv, CString(key)) }
         if (!ptr.isNull()) {
             var str = ptr.toString()
-            unsafe { ptr.free() }
+            unsafe { ptr.asResource().close() }
             return str
         } else {
             return defaultValue
@@ -366,7 +508,12 @@ public class MMKV {
 
     public func getBytes(key: String, defaultValue: Array<Byte>): Array<Byte> {
         var array: Array<Byte> = Array<Byte>()
-        let ptrArr: CPointer<ByteArray> = unsafe { getBytes_c(mmkv, CString(key)) }
+        var ptrArr: CPointer<ByteArray>
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            ptrArr = getBytes_c(mmkv, cstr)
+            LibC.free(cstr)
+        }
         if (ptrArr.isNotNull()) {
             var arr = unsafe { ptrArr.read() }
             var len: Int64 = Int64(arr.len)
@@ -395,7 +542,12 @@ public class MMKV {
 
     public func getStringSet(key: String, defaultValue: HashSet<String>): HashSet<String> {
         var set = HashSet<String>()
-        let pDataList: CPointer<DataList> = unsafe { getStringSet_c(mmkv, CString(key)) }
+        var pDataList: CPointer<DataList>
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            pDataList = getStringSet_c(mmkv, cstr)
+            LibC.free(cstr)
+        }
         if (pDataList.isNotNull()) {
             var dataList = unsafe { pDataList.read() }
             let size: Int64 = Int64(dataList.size)
@@ -426,16 +578,30 @@ public class MMKV {
             }
             unsafe { ptr.write(0, UIntNative(size)) }
             for (i in 0..size) {
-                unsafe { ptr.write(i + 1, arrKeys[i].toCArray().toUIntNative()) }
+                unsafe {
+                    let cstr = LibC.mallocCString(arrKeys[i])
+                    ptr.write(i + 1, cstr.getChars().toUIntNative())
+                }
             }
             var dataList: CPointer<DataList> = CPointer<DataList>(ptr)
             unsafe { removeValuesForKeys_c(mmkv, dataList) }
-            unsafe { free(CPointer<Unit>(ptr)) }
+            unsafe {
+                let p = CPointer<CPointer<UIntNative>>(ptr)
+                for (i in 0..size) {
+                    p.read(i + 1).asResource().close()
+                }
+                free(CPointer<Unit>(ptr))
+            }
         }
     }
 
+
     public func removeValueForKey(key: String): Unit {
-        unsafe { removeValueForKey_c(mmkv, CString(key)) }
+        unsafe {
+            let cstr = LibC.mallocCString(key)
+            removeValueForKey_c(mmkv, cstr)
+            LibC.free(cstr)
+        }
     }
 
     /**
@@ -528,7 +694,15 @@ public class MMKV {
      * @param dstDir the backup destination directory
      */
     public static func backupOneToDirectory(mmapID: String, dstDir: String): Bool {
-        unsafe { backupOne(CString(mmapID), CString(dstDir), CString(CPointer<UInt8>())) }
+        let ret: Bool
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrDstDir = LibC.mallocCString(dstDir)
+            ret = backupOne(cstrMmapID, cstrDstDir, CString(CPointer<UInt8>()))
+            LibC.free(cstrMmapID)
+            LibC.free(cstrDstDir)
+        }
+        return ret
     }
 
     /**
@@ -538,7 +712,17 @@ public class MMKV {
      * @param dstDir the backup destination directory
      */
     public static func backupOneToDirectory(mmapID: String, dstDir: String, rootPath: String): Bool {
-        unsafe { backupOne(CString(mmapID), CString(dstDir), CString(rootPath)) }
+        let ret: Bool
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrDstDir = LibC.mallocCString(dstDir)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            ret = backupOne(cstrMmapID, cstrDstDir, cstrRootPath)
+            LibC.free(cstrMmapID)
+            LibC.free(cstrDstDir)
+            LibC.free(cstrRootPath)
+        }
+        return ret
     }
 
     /**
@@ -547,7 +731,15 @@ public class MMKV {
      * @param srcDir the restore source directory
      */
     public static func restoreOneFromDirectory(mmapID: String, srcDir: String): Bool {
-        unsafe { restoreOne(CString(mmapID), CString(srcDir), CString(CPointer<UInt8>())) }
+        let ret: Bool
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrSrcDir = LibC.mallocCString(srcDir)
+            ret = restoreOne(cstrMmapID, cstrSrcDir, CString(CPointer<UInt8>()))
+            LibC.free(cstrMmapID)
+            LibC.free(cstrSrcDir)
+        }
+        return ret
     }
 
     /**
@@ -557,7 +749,17 @@ public class MMKV {
      * @param rootPath the customize root path of the MMKV, if null then restore to the root dir of MMKV
      */
     public static func restoreOneFromDirectory(mmapID: String, srcDir: String, rootPath: String): Bool {
-        unsafe { restoreOne(CString(mmapID), CString(srcDir), CString(rootPath)) }
+        let ret: Bool
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrSrcDir = LibC.mallocCString(srcDir)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            ret = restoreOne(cstrMmapID, cstrSrcDir, cstrRootPath)
+            LibC.free(cstrMmapID)
+            LibC.free(cstrSrcDir)
+            LibC.free(cstrRootPath)
+        }
+        return ret
     }
 
     /**
@@ -566,7 +768,13 @@ public class MMKV {
      * @return count of MMKV successfully backuped
      */
     public static func backupAllToDirectory(dstDir: String): UInt64 {
-        unsafe { backupAll(CString(dstDir), CString(CPointer<UInt8>())) }
+        let ret: UInt64
+        unsafe {
+            let cstrDstDir = LibC.mallocCString(dstDir)
+            ret = backupAll(cstrDstDir, CString(CPointer<UInt8>()))
+            LibC.free(cstrDstDir)
+        }
+        return ret
     }
 
     /**
@@ -576,7 +784,15 @@ public class MMKV {
      * @return count of MMKV successfully backuped
      */
     public static func backupAllToDirectory(dstDir: String, rootPath: String): UInt64 {
-        unsafe { backupAll(CString(dstDir), CString(rootPath)) }
+        let ret: UInt64
+        unsafe {
+            let cstrDstDir = LibC.mallocCString(dstDir)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            ret = backupAll(cstrDstDir, cstrRootPath)
+            LibC.free(cstrDstDir)
+            LibC.free(cstrRootPath)
+        }
+        return ret
     }
 
     /**
@@ -585,7 +801,13 @@ public class MMKV {
      * @return count of MMKV successfully restored
      */
     public static func restoreAllFromDirectory(srcDir: String): UInt64 {
-        unsafe { restoreAll(CString(srcDir), CString(CPointer<UInt8>())) }
+        let ret: UInt64
+        unsafe {
+            let cstrSrcDir = LibC.mallocCString(srcDir)
+            ret = restoreAll(cstrSrcDir, CString(CPointer<UInt8>()))
+            LibC.free(cstrSrcDir)
+        }
+        return ret
     }
 
     /**
@@ -595,7 +817,15 @@ public class MMKV {
      * @return count of MMKV successfully restored
      */
     public static func restoreAllFromDirectory(srcDir: String, rootPath: String): UInt64 {
-        unsafe { restoreAll(CString(srcDir), CString(rootPath)) }
+        let ret: UInt64
+        unsafe {
+            let cstrSrcDir = LibC.mallocCString(srcDir)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            ret = restoreAll(cstrSrcDir, cstrRootPath)
+            LibC.free(cstrSrcDir)
+            LibC.free(cstrRootPath)
+        }
+        return ret
     }
 
     /**
@@ -645,7 +875,13 @@ public class MMKV {
      * Note: Don't use this to check the existence of the instance, the result is undefined on nonexistent files.
      */
     public static func isFileValid(mmapID: String): Bool {
-        unsafe { isFileValid_c(CString(mmapID), CString(CPointer<UInt8>())) }
+        let ret: Bool
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            ret = isFileValid_c(cstrMmapID, CString(CPointer<UInt8>()))
+            LibC.free(cstrMmapID)
+        }
+        return ret
     }
 
     /**
@@ -654,7 +890,15 @@ public class MMKV {
      * @param rootPath The folder of the MMKV instance, defaults to $(FilesDir)/mmkv.
      */
     public static func isFileValid(mmapID: String, rootPath: String): Bool {
-        unsafe { isFileValid_c(CString(mmapID), CString(rootPath)) }
+        let ret: Bool
+        unsafe {
+            let cstrMmapID = LibC.mallocCString(mmapID)
+            let cstrRootPath = LibC.mallocCString(rootPath)
+            ret = isFileValid_c(cstrMmapID, cstrRootPath)
+            LibC.free(cstrMmapID)
+            LibC.free(cstrRootPath)
+        }
+        return ret
     }
 
     public static func pageSize(): Int64 {
@@ -685,8 +929,12 @@ public class MMKV {
      */
     public func writeValueToBuffer(key: String, UIntPtrAddr: UIntNative, size: Int32): Int32 {
         var CPtrAddr: CPointer<Unit> = CPtrCoercion(UIntPtrAddr)
-        var ret_result = unsafe {writeValueToBuffer_c(mmkv, CString(key), CPtrAddr, size)}
-        return ret_result
+        unsafe {
+            var cstr = LibC.mallocCString(key)
+            var ret = writeValueToBuffer_c(mmkv, cstr, CPtrAddr, size)
+            LibC.free(cstr)
+            return ret
+        }
     }
 
     /**
@@ -696,7 +944,12 @@ public class MMKV {
      * @param actualSize whether or not actual Size
      */
     public func getValueSize(key: String, actualSize: Bool): UInt64 {
-        return unsafe {getValueSize_c(mmkv, CString(key), actualSize)}
+        unsafe {
+            var cstr = LibC.mallocCString(key)
+            var ret = getValueSize_c(mmkv, cstr, actualSize)
+            LibC.free(cstr)
+            return ret
+        }
     }
 
     /**
@@ -704,7 +957,12 @@ public class MMKV {
      * @param key The key of the value.
      */
     public func containsKey(key: String): Bool {
-        return unsafe {containsKey_c(mmkv, CString(key))}
+        unsafe {
+            var cstr = LibC.mallocCString(key)
+            var ret = containsKey_c(mmkv, cstr)
+            LibC.free(cstr)
+            return ret
+        }
     }
 
     /**
@@ -774,7 +1032,12 @@ public class MMKV {
      * @return True if success, otherwise False.
      */
     public func reKey(cryptKey: String): Bool {
-        return unsafe {reKey_c(mmkv, CString(cryptKey))}
+        unsafe {
+            var cstr = LibC.mallocCString(cryptKey)
+            var ret = reKey_c(mmkv, cstr)
+            LibC.free(cstr)
+            return ret
+        }
     }
 
     /**
@@ -783,7 +1046,11 @@ public class MMKV {
      * @param cryptKey The new encryption key (no more than 16 bytes).
      */
     public func checkReSetCryptKey(cryptKey: String): Unit {
-        unsafe {checkReSetCryptKey_c(mmkv, CString(cryptKey))}
+        unsafe {
+            var cstr = LibC.mallocCString(cryptKey)
+            checkReSetCryptKey_c(mmkv, cstr)
+            LibC.free(cstr)
+        }
     }
 
 }

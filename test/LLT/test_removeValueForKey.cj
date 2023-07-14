@@ -2,57 +2,39 @@
 // EXEC: ./main
 
 from mmkv4cj import mmkv.*
+from std import unittest.*
+from std import unittest.testmacro.*
 
-func test_removeValueForKey1(kv: MMKV): Int64 {
+@TestCase
+func test_removeValueForKey1(kv: MMKV): Unit {
     let key: String = "key"
     let value: String = "test_removeValueForKey1"
 
     var ret = kv.set(key, value)
-    if (ret == false) {
-        return -1
-    }
-
+    @Assert(ret, true)
+    
     kv.removeValueForKey(key)
     var out = kv.getString("key")
-    if (out == value) {
-        return -1
-    }
-
-    return 0
+    @Assert(out == value, false)
 }
 
-func test_removeValueForKey2(kv: MMKV): Int64 {
+@TestCase
+func test_removeValueForKey2(kv: MMKV): Unit {
     let key: String = "key"
     let value: String = "test_removeValueForKey2"
 
     var ret = kv.set(key, value)
-    if (ret == false) {
-        return -1
-    }
+    @Assert(ret, true)
 
     kv.removeValueForKey("")
 
     var out = kv.getString("key")
-    if (out != value) {
-        return -1
-    }
-
-    return 0
+    @Assert(out == value, true)
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir")
     var kv: MMKV = MMKV.mmkvWithID("test_removeValueForKey")
-    ret = test_removeValueForKey1(kv)
-    if (ret == -1) {
-        return ret
-    }
-
-    ret = test_removeValueForKey2(kv)
-    if (ret == -1) {
-        return ret
-    }
-
-    return ret
+    test_removeValueForKey1(kv)
+    test_removeValueForKey2(kv)
 }

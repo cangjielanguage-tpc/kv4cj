@@ -3,7 +3,12 @@
 
 from mmkv4cj import mmkv.*
 
-func test_clearAll01(kv: MMKV): Int64 {
+from std import unittest.*
+from std import unittest.testmacro.*
+
+
+@TestCase
+func test_clearAll01(kv: MMKV): Unit {
     let key: String = "key"
     let value: String = "test_clearAll"
 
@@ -11,9 +16,8 @@ func test_clearAll01(kv: MMKV): Int64 {
         var key = "key-" + i.toString()
         var value = "string-" + i.toString()
         var ret = kv.set(key, value)
-        if (ret == false) {
-            return -1
-        }
+        @Assert(ret, true)
+        
     }
 
     var out: String
@@ -21,9 +25,8 @@ func test_clearAll01(kv: MMKV): Int64 {
         var key = "key-" + i.toString()
         var value: String = "string-" + i.toString()
         out = kv.getString(key)
-        if (out != value) {
-            return -1
-        }
+        @Assert(out, value)
+        
     }
 
     kv.clearAll()
@@ -32,22 +35,18 @@ func test_clearAll01(kv: MMKV): Int64 {
         var key = "key-" + i.toString()
         var value = "string-" + i.toString()
         out = kv.getString(key)
+        var temp: Bool = true
         if (out == value) {
-            return -1
+            temp = false
         }
+        @Assert(temp, true)
     }
 
-    return 0
 }
 
-main(): Int64 {
-    var ret = 0
+main() {
     MMKV.initializeMMKV("rootdir")
     var kv: MMKV = MMKV.mmkvWithID("test_clearAll")
-    ret = test_clearAll01(kv)
-    if (ret == -1) {
-        return ret
-    }
-
-    return ret
+    test_clearAll01(kv)
+   
 }
