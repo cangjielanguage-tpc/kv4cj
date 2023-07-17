@@ -1,5 +1,5 @@
 <div align="center">
-<h1>mmkv4cj</h1>
+<h1>kv4cj</h1>
 </div>
 
 <p align="center">
@@ -158,7 +158,7 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 示例代码如下：
 
 ```cangjie
-from mmkv4cj import mmkv.*
+from  kv4cj import mmkv.*
 
 main() {
 	MMKV.initializeMMKV("rootdir")
@@ -179,7 +179,7 @@ main() {
 示例代码如下：
 
 ```cangjie
-from mmkv4cj import mmkv.*
+from kv4cj import mmkv.*
 
 main() {
 	MMKV.initializeMMKV("rootdir")
@@ -201,7 +201,7 @@ main() {
 示例代码如下：
 
 ```cangjie
-from mmkv4cj import mmkv.*
+from kv4cj import mmkv.*
 
 main() {
 	MMKV.initializeMMKV("rootdir")
@@ -223,7 +223,7 @@ main() {
 示例代码如下：
 
 ```cangjie
-from mmkv4cj import mmkv.*
+from kv4cj import mmkv.*
 
 main() {
 	MMKV.initializeMMKV("rootdir")

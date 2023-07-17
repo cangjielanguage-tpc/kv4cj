@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from mmkv4cj import mmkv.*
+from kv4cj import mmkv.*
 from std import unittest.*
 from std import unittest.testmacro.*
 from std import time.*

@@ -1,6 +1,6 @@
-//3rd_party_lib:mmkv4cj/build/mmkv4cj
+//3rd_party_lib:kv4cj/build/kv4cj
 
-from mmkv4cj import mmkv.*
+from kv4cj import mmkv.*
 from std import fs.*
 from std import os.*
 
