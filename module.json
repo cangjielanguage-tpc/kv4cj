@@ -1,21 +1,24 @@
 {
-  "cjc_version": "0.39.5",
-  "organization": "cangjie",
-  "name": "kv4cj",
-  "description": "nothing here",
-  "version": "0.0.1",
-  "requires": {},
-  "package_requires": {},
-  "foreign_requires": {
-  	"core": {
-	    "path": "./lib/",
-	    "export": []
-	  },
-  	"mymmkv": {
-	    "path": "./lib/",
-	    "export": []
-	  }
-  },
-  "output_type": "dynamic",
-  "command_option": "-O2"
+    "cjc_version": "0.39.7",
+    "organization": "cangjie",
+    "name": "kv4cj",
+    "description": "nothing here",
+    "version": "0.0.1",
+    "requires": {},
+    "package_requires": {},
+    "foreign_requires": {
+        "core": {
+            "path": "./lib/",
+            "export": []
+        },
+        "mymmkv": {
+            "path": "./lib/",
+            "export": []
+        }
+    },
+    "output_type": "dynamic",
+    "command_option": "-O2",
+    "cross_compile_configuration": {
+        "aarch64-linux-ohos":"-BD:/ohos/musl/usr/lib/aarch64-linux-ohos -BD:/ohos/windows-x86_64/llvm/bin -LD:/ohos/linux-x86_64/llvm/lib/clang/12.0.1/lib/aarch64-linux-ohos -LD:/ohos/linux-x86_64/llvm/lib/aarch64-linux-ohos -LD:/ohos/musl/usr/lib/aarch64-linux-ohos --sysroot D:/ohos/musl"
+    }
 }

@@ -306,7 +306,7 @@ uint64_t getUInt64_c(MMKV *kv, char *key, uint64_t defaultValue)
 {
     if (kv && key) {
         string str_key(key);
-        return kv->getInt64(str_key, defaultValue);
+        return kv->getUInt64(str_key, defaultValue);
     }
     return defaultValue;
 }

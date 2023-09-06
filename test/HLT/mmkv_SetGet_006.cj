@@ -2,6 +2,7 @@
 
 from kv4cj import mmkv.*
 from std import fs.*
+from std import math.*
 
 @Test
 public class mmkv_SetGet_006{

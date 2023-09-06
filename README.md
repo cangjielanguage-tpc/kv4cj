@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.2-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.39.5-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.39.7-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-93.3%25-red" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -107,7 +107,6 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
    cmake -DCMAKE_BUILD_TYPE=Release
    make
    ```
-
 2. winows 编译
 
    下载msys2和mingw64
@@ -140,7 +139,6 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
    ```shell
    ./build_linux.sh
    ```
-
 2. window编译
 
    将上面生成文件 libcore.dll，放入根目录的 lib 文件夹下，之后执行
@@ -246,10 +244,6 @@ main() {
 ```shell
 0
 ```
-
-
-
-
 
 ## 开源协议
 
