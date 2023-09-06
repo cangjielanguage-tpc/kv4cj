@@ -16,8 +16,8 @@ func test_thread01(): Unit {
     var dir = getcwd()
 
     // 路径自己改
-    var cmd = "cjc --import-path " + dir + "/../../../../build/mmkv4cj/.. -L " + dir +
-        "/../../../../build/mmkv4cj -l core -l mmkv4cj_mmkv -l mymmkv " + dir +
+    var cmd = "cjc --import-path " + dir + "/../../../../build/kv4cj/.. -L " + dir +
+        "/../../../../build/kv4cj -l core -l kv4cj_mmkv -l mymmkv " + dir +
         "/../../../../test/LLT/test_process_child.cj -o " + dir + "/test_process_child"
     unsafe { system(CString(cmd.getRaw().pointer)) }
 
@@ -26,9 +26,9 @@ func test_thread01(): Unit {
     unsafe { system(CString(cmd.getRaw().pointer)) }
     var dir_test_process_c: String = dir + "/test_process_c"
     unsafe { system(CString(dir_test_process_c.getRaw().pointer)) }
-    sleep(1000 * 1000 * 1000 * Duration.nanosecond)
+    sleep(Duration.second)
     println(kv.tryLock())
-    sleep(1500 * 1000 * 1000 * Duration.nanosecond)
+    sleep(Duration.second)
     kv.checkContentChanged()
     if (kv.tryLock()) {
         var s = kv.getString("threadFunction1")

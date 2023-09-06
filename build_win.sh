@@ -23,9 +23,9 @@ fi
 ./configure
 make
 
-# mmkv4cj
+# kv4cj
 cd  ${lib_path}/
-echo start build mmkv4cj
+echo start build kv4cj
 cjpm build -V
-cp ${lib_path}/lib/*.dll ${lib_path}/build/mmkv4cj/
-echo end build mmkv4cj
+cp ${lib_path}/lib/*.dll ${lib_path}/build/kv4cj/
+echo end build kv4cj
