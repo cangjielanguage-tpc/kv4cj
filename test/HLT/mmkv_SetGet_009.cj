@@ -26,7 +26,6 @@ public class mmkv_SetGet_009{
     public func mmkv_set_StringArray_002():Unit{
         println("---------------------------------mmkv_set_StringArray_002------------------------------")
         var array : Array<Byte> = "StringStringStringStringStringStringStringStringStringStringStringStringString world".toUtf8Array()
-        var array2 : Array<Byte> = "aaa".toUtf8Array()
         println("set: ${mmkv.set("mmkv_set_StringArray_002",array)}")
         println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_002")}")
         @Assert(mmkv.set("mmkv_set_StringArray_002_2",array),true)

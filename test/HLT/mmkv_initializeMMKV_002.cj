@@ -21,11 +21,11 @@ public class mmkv_initializeMMKV_002{
     public func mmkv_initializeMMKV_logLevel_001():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_001------------------------------")
 
-        println("Directory.exists(mmkv_initializeMMKV_logLevel_001): ${Directory.exists("mmkv_initializeMMKV_logLevel_001")}")
-        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_001"),false)
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogInfo)
-        println("Directory.exists(mmkv_initializeMMKV_logLevel_001): ${Directory.exists("mmkv_initializeMMKV_logLevel_001")}")
-        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_001"),true)
+        println("Directory.exists(mmkv_initializeMMKV_logLevel_001_1): ${Directory.exists("mmkv_initializeMMKV_logLevel_001_1")}")
+        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_001_1"),false)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_1",MMKVLogInfo)
+        println("Directory.exists(mmkv_initializeMMKV_logLevel_001_1): ${Directory.exists("mmkv_initializeMMKV_logLevel_001_1")}")
+        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_001_1"),true)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_002():Unit{
@@ -74,26 +74,26 @@ public class mmkv_initializeMMKV_002{
     @TestCase
     public func mmkv_initializeMMKV_logLevel_005():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_005------------------------------")
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogInfo)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_5",MMKVLogInfo)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_006():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_006------------------------------")
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogWarning)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_6",MMKVLogWarning)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_007():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_007------------------------------")
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogError)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_7",MMKVLogError)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_008():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_008------------------------------")
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogNone)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_8",MMKVLogNone)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_009():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_009------------------------------")
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogDebug)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_9",MMKVLogDebug)
     }
 }

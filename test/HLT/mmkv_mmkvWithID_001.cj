@@ -44,7 +44,6 @@ public class mmkv_mmkvWithID_001{
     @TestCase
     public func mmkv_mmkvWithID_mmapID_002():Unit{
         println("---------------------------------mmkv_mmkvWithID_mmapID_002------------------------------")
-        var root = ""
         if (strOS != "Windows_NT") {
             MMKV.initializeMMKV("mmkv_mmkvWithID_mmapID_002")
             MMKV.mmkvWithID("!@#￥%……&")
