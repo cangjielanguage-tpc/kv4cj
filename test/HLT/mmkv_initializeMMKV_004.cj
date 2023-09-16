@@ -28,14 +28,14 @@ public class mmkv_initializeMMKV_004{
     }
 
     @TestCase
-    public func mmkv_initializeMMKV_logLevel_handler_001():Unit{
-        println("---------------------------------mmkv_initializeMMKV_logLevel_handler_001------------------------------")
+    public func mmkv_initializeMMKV_logLevel_handler_001_4():Unit{
+        println("---------------------------------mmkv_initializeMMKV_logLevel_handler_001_4------------------------------")
 
-        println("Directory.exists(mmkv_initializeMMKV_logLevel_handler_001): ${Directory.exists("mmkv_initializeMMKV_logLevel_handler_001")}")
-        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_handler_001"),false)
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_handler_001",MMKVLogInfo,callbackHandler)
-        println("Directory.exists(mmkv_initializeMMKV_logLevel_handler_001): ${Directory.exists("mmkv_initializeMMKV_logLevel_handler_001")}")
-        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_handler_001"),true)
+        println("Directory.exists(mmkv_initializeMMKV_logLevel_handler_001_4): ${Directory.exists("mmkv_initializeMMKV_logLevel_handler_001_4")}")
+        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_handler_001_4"),false)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_handler_001_4",MMKVLogInfo,callbackHandler)
+        println("Directory.exists(mmkv_initializeMMKV_logLevel_handler_001_4): ${Directory.exists("mmkv_initializeMMKV_logLevel_handler_001_4")}")
+        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_handler_001_4"),true)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_handler_002():Unit{
@@ -85,7 +85,7 @@ public class mmkv_initializeMMKV_004{
     @TestCase
     public func mmkv_initializeMMKV_logLevel_handler_005():Unit{
         println("---------------------------------func mmkv_initializeMMKV_logLevel_handler_005------------------------------")
-        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001",MMKVLogInfo,callbackHandler2)
+        MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_",MMKVLogInfo,callbackHandler2)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_handler_006():Unit{
