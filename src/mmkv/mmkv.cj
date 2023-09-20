@@ -595,7 +595,6 @@ public class MMKV {
         }
     }
 
-
     public func removeValueForKey(key: String): Unit {
         unsafe {
             let cstr = LibC.mallocCString(key)
@@ -905,7 +904,6 @@ public class MMKV {
         unsafe { pageSize_c() }
     }
 
-    
     public func creatBuffer(size: UIntNative): UIntNative {
         var CPtrAddr: CPointer<Unit> = unsafe { malloc(size) }
         if (CPtrAddr.isNull()) {
@@ -914,7 +912,7 @@ public class MMKV {
         var UIntPtrAddr: UIntNative = CPtrAddr.toUIntNative()
         return UIntPtrAddr
     }
-    
+
     public func CPtrCoercion(UIntPtrAddr: UIntNative): CPointer<Unit> {
         return unsafe { CPtrCoercion_c(UIntPtrAddr) }
     }
@@ -971,7 +969,7 @@ public class MMKV {
     public func count(): UInt64 {
         return unsafe {count_c(mmkv)}
     }
-    
+
     /**
      * Get the size of the underlying file. Align to the disk block size, typically 4K for an Android device.
      */

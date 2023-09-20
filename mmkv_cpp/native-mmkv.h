@@ -36,7 +36,8 @@ typedef struct {
     }data[1];
 }DataList;
 
-typedef void (*LogHandler4Cj)(MMKVLogLevel level, const char *file, int line, const char *function, const char *message);
+typedef void (*LogHandler4Cj)(MMKVLogLevel level, const char *file, int line, const char *function,
+              const char *message);
 typedef MMKVRecoverStrategic (*ErrorHandler4Cj)(const char *mmapID);
 typedef void (*ContentChangeHandler4Cj)(const char *mmapID);
 

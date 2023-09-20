@@ -337,12 +337,14 @@ char *getString_c(MMKV *kv, char *key)
 
         if (kv->getString(str_key, str_value)) {
             char *value = (char *)malloc(str_value.length() + 1);
-            if (value != NULL) {
-                if (strcpy_s(value, str_value.length() + 1, str_value.c_str()) != 0) {
-                    return NULL;
-                }
-                return value;
+            if (value == NULL) {
+                return NULL;
             }
+
+            if (strcpy_s(value, str_value.length() + 1, str_value.c_str()) != 0) {
+                return NULL;
+            }
+            return value;
         }
     }
     return NULL;
@@ -498,17 +500,17 @@ bool tryLock_c(MMKV *kv)
 // if srcDir is null, then backup from the root dir of MMKV
 bool backupOne(char *mmapID, char *dstDir, char *srcDir)
 {
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring strdstDir(char2wchar(dstDir));
-    #else
+#else
         string strdstDir(dstDir);
-    #endif
+#endif
     if (srcDir) {
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring root(char2wchar(srcDir));
-    #else
+#else
         string root(srcDir);
-    #endif
+#endif
         if (root.length() > 0) {
             return MMKV::backupOneToDirectory(mmapID, strdstDir, &root);
         }
@@ -520,17 +522,17 @@ bool backupOne(char *mmapID, char *dstDir, char *srcDir)
 // if dstDir is null, then restore to the root dir of MMKV
 bool restoreOne(char *mmapID, char *srcDir, char *dstDir)
 {
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring strSrcDir(char2wchar(srcDir));
-    #else
+#else
         string strSrcDir(srcDir);
-    #endif
+#endif
     if (dstDir) {
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring root(char2wchar(dstDir));
-    #else
+#else
         string root(dstDir);
-    #endif
+#endif
         if (root.length() > 0) {
             return MMKV::restoreOneFromDirectory(mmapID, strSrcDir, &root);
         }
@@ -545,17 +547,17 @@ size_t backupAll(char *dstDir, char *srcDir)
 {
     // historically Android mistakenly use mmapKey as mmapID
     // makes everything tricky with customize root
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring strdstDir(char2wchar(dstDir));
-    #else
+#else
         string strdstDir(dstDir);
-    #endif
+#endif
     if (srcDir) {
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring root(char2wchar(srcDir));
-    #else
+#else
         string root(srcDir);
-    #endif
+#endif
         if (root.length() > 0) {
             return MMKV::backupAllToDirectory(strdstDir, &root);
         }
@@ -570,17 +572,17 @@ size_t restoreAll(char *srcDir, char *dstDir)
 {
     // historically Android mistakenly use mmapKey as mmapID
     // makes everything tricky with customize root
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring strSrcDir(char2wchar(srcDir));
-    #else
+#else
         string strSrcDir(srcDir);
-    #endif
+#endif
     if (dstDir) {
-    #ifdef _WIN32
+#ifdef _WIN32
         wstring root(char2wchar(dstDir));
-    #else
+#else
         string root(dstDir);
-    #endif
+#endif
         if (root.length() > 0) {
             return MMKV::restoreAllFromDirectory(strSrcDir, &root);
         }
@@ -748,7 +750,7 @@ char *cryptKey_c(MMKV* kv)
     }
     return NULL;
 }
-void checkReSetCryptKey_c(MMKV *kv, char *cryptKey);
+
 bool reKey_c(MMKV *kv, char *cryptKey)
 {
     if (kv) {
@@ -774,8 +776,6 @@ void checkReSetCryptKey_c(MMKV *kv, char *cryptKey)
         }
     }
 }
-
-
 
 #ifdef __cplusplus
 }
