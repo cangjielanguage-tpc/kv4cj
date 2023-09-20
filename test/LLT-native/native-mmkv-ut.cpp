@@ -77,7 +77,6 @@ extern char *cryptKey_c(MMKV* kv);
 extern bool reKey_c(MMKV *kv, char *cryptKey);
 extern void checkReSetCryptKey_c(MMKV *kv, char *cryptKey);
 
-
 int memcpy_s(void *dest, uint32_t destsz, const void *src, uint32_t count)
 {
     memcpy(dest, src, count);
@@ -93,16 +92,11 @@ int strcpy_s(char *dest, uint32_t destsz, const char *src)
 void test_setAndGet()
 {
     char *rootDir = "rootdir";
-    // int logLevel = MMKVLogInfo;
-    // MMKVHandler handler;
-    // handler.logHandler = nullptr;
     MMKVMode mode = MMKV_SINGLE_PROCESS;
     char *cryptKey = "cryptKey";
     char *mmkvID = "test/Encrypt";
 
-    // initializeMMKV_c(rootDir, logLevel, handler);
     MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_SINGLE_PROCESS, nullptr, rootDir);
-    // MMKV *mmkv = defaultMMKV_c(mode, cryptKey);
 
     setBool_c(mmkv, "bool", true);
     assert(getBool_c(mmkv, "bool", false));
@@ -134,7 +128,6 @@ void test_setAndGet()
     byteArr.len = strlen(str);
     setBytes_c(mmkv, "Bytes", &byteArr);
     assert(getBytes_c(mmkv, "Bytes")->len == byteArr.len);
-    // getBytes_c(mmkv, "Bytes");
 
     DataList *list = (DataList *)malloc(sizeof(DataList) + getSizeofSize_t());
     list->size = 2;
@@ -162,9 +155,7 @@ void test_keyIsNull()
 {
     MMKVMode mode = MMKV_SINGLE_PROCESS;
     char *cryptKey = "cryptKey";
-    // char *mmkvID = "test/Encrypt";
 
-    // MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_SINGLE_PROCESS, nullptr, nullptr);
     MMKV *mmkv = defaultMMKV_c(mode, cryptKey);
     setBool_c(nullptr, "bool", true);
     assert(getBool_c(nullptr, "bool", false) == false);
@@ -207,14 +198,10 @@ void testBackup()
 {
     char *backDir = "rootdir_backup";
     char *rootDir = "rootdir";
-    // int logLevel = MMKVLogInfo;
-    // MMKVHandler handler;
-    // handler.logHandler = nullptr;
     MMKVMode mode = MMKV_SINGLE_PROCESS;
     char *cryptKey = "cryptKey";
     char *mmkvID = "test/Encrypt";
 
-    // initializeMMKV_c(rootDir, logLevel, handler);
     MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_SINGLE_PROCESS, cryptKey, rootDir);
     getBool_c(mmkv, "bool", false);
 
@@ -226,14 +213,10 @@ void testRestore()
 {
     char *backDir = "rootdir_backup";
     char *rootDir = "rootdir";
-    // int logLevel = MMKVLogInfo;
-    // MMKVHandler handler;
-    // handler.logHandler = nullptr;
     MMKVMode mode = MMKV_SINGLE_PROCESS;
     char *cryptKey = "cryptKey";
     char *mmkvID = "test/Encrypt";
 
-    // initializeMMKV_c(rootDir, logLevel, handler);
     MMKV *mmkv = mmkvWithID_c(mmkvID, MMKV_SINGLE_PROCESS, cryptKey, nullptr);
 
     restoreOne(mmkvID, backDir, rootDir);
@@ -276,12 +259,6 @@ MMKVRecoverStrategic onMMKVFileLengthError(const char *mmapID)
 
 void test_setHandler(MMKVHandler handler)
 {
-    // MMKVHandler handler = {};
-    // handler.logHandler = myLogHandler;
-    // handler.onMMKVCRCCheckFail = onMMKVCRCCheckFail;
-    // handler.onMMKVFileLengthError = onMMKVFileLengthError;
-    // handler.onMMKVContentChange = onMMKVContentChange;
-
     setCallbackHandler(handler);
 }
 
@@ -321,7 +298,8 @@ void process()
     }
 }
 
-void testProcess() {
+void testProcess()
+{
     pid_t pid;
     char *rootDir = "rootdir";
     char *mmkvID = "process";
@@ -377,8 +355,8 @@ void testGetInformation00()
     cryptKey_c(mmkv);
     reKey_c(mmkv, "keykeykey");
     checkReSetCryptKey_c(mmkv, "rekey");
-    
 }
+
 void testGetInformation01()
 {
     pid_t pid;
@@ -397,9 +375,8 @@ void testGetInformation01()
     cryptKey_c(nullptr);
     reKey_c(nullptr, "keykeykey");
     reKey_c(mmkv, nullptr);
-    
+
     checkReSetCryptKey_c(mmkv, nullptr);
-    
 }
 void setup_mmkv_tests(void)
 {
@@ -427,8 +404,6 @@ void setup_mmkv_tests(void)
     testBackup();
     testRestore();
     testClose();
-    
-
 }
 
 #ifdef __cplusplus

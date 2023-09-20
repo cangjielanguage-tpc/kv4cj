@@ -130,7 +130,7 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
    make
    ```
 
-#### mmkv4cj编译
+#### kv4cj编译
 
 1. linux 编译
 
