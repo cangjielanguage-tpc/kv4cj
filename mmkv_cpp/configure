@@ -60,6 +60,7 @@ case "$1" in
     --target=*) TARGET=`echo $1 | sed 's/.*=//'`; shift ;;
     --cflags=*) CFLAGS="${CFLAGS} `echo $1 | sed 's/.*=//'`"; shift ;;
     --cxxflags=*) CXXFLAGS="${CXXFLAGS} `echo $1 | sed 's/.*=//'`"; shift ;;
+    --ldflags=*) LDFLAGS="${LDFLAGS} `echo $1 | sed 's/.*=//'`"; shift ;;
     *)
       echo "unknown option: $1" | tee -a configure.log
       echo "$0 --help for help" | tee -a configure.log
@@ -192,11 +193,11 @@ if test "$gxx" -eq 1 && ($cxx -c $test.c) >> configure.log 2>&1; then
   echo ... using g++ >> configure.log
   CXX="$cxx"
   CXXFLAGS="${CXXFLAGS} -fPIC -Wall -Wextra -Wfloat-equal -fstack-protector-strong -std=c++1z -std=gnu++1z"
-  #LDFLAGS="${LDFLAGS} -L${SRCDIR}../lib -lcore"
+  LDFLAGS="${LDFLAGS} -L${SRCDIR}../lib -lcore"
 
   if test "$TARGET"; then
     CXXFLAGS="${CXXFLAGS} --target=${TARGET}"
-    #LDFLAGS="${LDFLAGS} --target=${TARGET}"
+    LDFLAGS="${LDFLAGS} --target=${TARGET}"
   fi
 
   case "$TARGET" in
