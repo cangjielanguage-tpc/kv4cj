@@ -551,10 +551,11 @@ public class MMKV {
         if (pDataList.isNotNull()) {
             var dataList = unsafe { pDataList.read() }
             let size: Int64 = Int64(dataList.size)
+            var ptr = unsafe { CPointer<CPointer<UIntNative>>(pDataList) + 1 }
             for (i in 0..size) {
-                var ptr = CPointer<CPointer<UIntNative>>(pDataList)
-                var cs = unsafe { CString(CPointer<UInt8>(ptr.read(i + 1))) }
-                set.put(cs.toString())
+                var pcstr = unsafe { CPointer<UInt8>(ptr.read(i)) }
+                set.put(CString(pcstr).toString())
+                unsafe { free(CPointer<Unit>(pcstr)) }
             }
 
             unsafe { free(CPointer<Unit>(pDataList)) }
@@ -994,10 +995,11 @@ public class MMKV {
         if (pDataList.isNotNull()) {
             var dataList = unsafe { pDataList.read() }
             let len: Int64 = Int64(dataList.size)
+            var ptr = unsafe { CPointer<CPointer<UIntNative>>(pDataList) + 1 }
             for (i in 0..len) {
-                var ptr = CPointer<CPointer<UIntNative>>(pDataList)
-                var cs = unsafe { CString(CPointer<UInt8>(ptr.read(i + 1))) }
-                set.put(cs.toString())
+                var pcstr = unsafe { CPointer<UInt8>(ptr.read(i)) }
+                set.put(CString(pcstr).toString())
+                unsafe { free(CPointer<Unit>(pcstr)) }
             }
 
             unsafe { free(CPointer<Unit>(pDataList)) }

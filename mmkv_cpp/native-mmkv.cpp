@@ -342,6 +342,7 @@ char *getString_c(MMKV *kv, char *key)
             }
 
             if (strcpy_s(value, str_value.length() + 1, str_value.c_str()) != 0) {
+                free(value);
                 return NULL;
             }
             return value;
@@ -358,6 +359,9 @@ byteArray *getBytes_c(MMKV *kv, char *key)
         byteArray *array = (byteArray *)malloc(sizeof(byteArray));
         if (value.length() > 0) {
             array->data = malloc(value.length());
+            if (array->data == NULL) {
+                return NULL;
+            }
             memcpy_s(array->data, value.length(), value.getPtr(), value.length());
             array->len = value.length();
             return array;
@@ -373,14 +377,22 @@ static DataList *vector2array(const vector<string> &arr)
 
     if (arr.size() == 0) {
         array = (DataList *)malloc(sizeof(DataList));
+        if (array == NULL) {
+            return NULL;
+        }
     } else {
         size = arr.size() + 1;
         array = (DataList *)malloc(size * getSizeofSize_t());
+        if (array == NULL) {
+            return NULL;
+        }
     }
 
     array->size = arr.size();
     for (size_t i = 0; i < arr.size(); i++) {
-        array->data[i].charArrayData = arr[i].c_str();
+        char *cstr = (char *)malloc(arr[i].length() + 1);
+        strcpy_s(cstr, arr[i].length() + 1, arr[i].c_str());
+        array->data[i].charArrayData = cstr;
     }
 
     return array;
