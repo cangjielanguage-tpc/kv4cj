@@ -58,9 +58,9 @@ case "$1" in
     --cc=*) CC=`echo $1 | sed 's/.*=//'`; shift ;;
     --cxx=*) CXX=`echo $1 | sed 's/.*=//'`; shift ;;
     --target=*) TARGET=`echo $1 | sed 's/.*=//'`; shift ;;
-    --cflags=*) CFLAGS="${CFLAGS} `echo $1 | sed 's/.*=//'`"; shift ;;
-    --cxxflags=*) CXXFLAGS="${CXXFLAGS} `echo $1 | sed 's/.*=//'`"; shift ;;
-    --ldflags=*) LDFLAGS="${LDFLAGS} `echo $1 | sed 's/.*=//'`"; shift ;;
+    --cflags=*) CFLAGS="${CFLAGS} `echo $1 | sed 's/.*cflags=//'`"; shift ;;
+    --cxxflags=*) CXXFLAGS="${CXXFLAGS} `echo $1 | sed 's/.*cxxflags=//'`"; shift ;;
+    --ldflags=*) LDFLAGS="${LDFLAGS} `echo $1 | sed 's/.*ldflags=//'`"; shift ;;
     *)
       echo "unknown option: $1" | tee -a configure.log
       echo "$0 --help for help" | tee -a configure.log
