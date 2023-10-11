@@ -486,7 +486,7 @@ public class MMKV {
             ptr = getString_c(mmkv, cstr)
             LibC.free(cstr)
         }
-        // var ptr: CString = unsafe { getString_c(mmkv, CString(key)) }
+
         if (!ptr.isNull()) {
             var str = ptr.toString()
             unsafe { ptr.asResource().close() }
