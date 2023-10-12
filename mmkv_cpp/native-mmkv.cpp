@@ -370,6 +370,13 @@ byteArray *getBytes_c(MMKV *kv, char *key)
     return NULL;
 }
 
+static void freeData(DataList *array, size_t cnt)
+{
+    for (size_t i = 0; i < cnt; i++) {
+        free(array->data[i].charArrayData);
+    }
+}
+
 static DataList *vector2array(const vector<string> &arr)
 {
     DataList *array;
@@ -391,7 +398,12 @@ static DataList *vector2array(const vector<string> &arr)
     array->size = arr.size();
     for (size_t i = 0; i < arr.size(); i++) {
         char *cstr = (char *)malloc(arr[i].length() + 1);
-        strcpy_s(cstr, arr[i].length() + 1, arr[i].c_str());
+        if (strcpy_s(cstr, arr[i].length() + 1, arr[i].c_str()) != 0) {
+            free(cstr);
+            freeData(array, i);
+            free(array);
+            return NULL;
+        }
         array->data[i].charArrayData = cstr;
     }
 
@@ -508,21 +520,22 @@ bool tryLock_c(MMKV *kv)
     return false;
 }
 
+static MMKVPath_t getString(char *value)
+{
+#ifdef _WIN32
+    return char2wchar(value);
+#else
+    return value;
+#endif
+}
+
 // backup one MMKV instance from srcDir to dstDir
 // if srcDir is null, then backup from the root dir of MMKV
 bool backupOne(char *mmapID, char *dstDir, char *srcDir)
 {
-#ifdef _WIN32
-        wstring strdstDir(char2wchar(dstDir));
-#else
-        string strdstDir(dstDir);
-#endif
+    MMKVPath_t strdstDir = getString(dstDir);
     if (srcDir) {
-#ifdef _WIN32
-        wstring root(char2wchar(srcDir));
-#else
-        string root(srcDir);
-#endif
+        MMKVPath_t root = getString(srcDir);
         if (root.length() > 0) {
             return MMKV::backupOneToDirectory(mmapID, strdstDir, &root);
         }
@@ -534,17 +547,9 @@ bool backupOne(char *mmapID, char *dstDir, char *srcDir)
 // if dstDir is null, then restore to the root dir of MMKV
 bool restoreOne(char *mmapID, char *srcDir, char *dstDir)
 {
-#ifdef _WIN32
-        wstring strSrcDir(char2wchar(srcDir));
-#else
-        string strSrcDir(srcDir);
-#endif
+    MMKVPath_t strSrcDir = getString(srcDir);
     if (dstDir) {
-#ifdef _WIN32
-        wstring root(char2wchar(dstDir));
-#else
-        string root(dstDir);
-#endif
+        MMKVPath_t root = getString(dstDir);
         if (root.length() > 0) {
             return MMKV::restoreOneFromDirectory(mmapID, strSrcDir, &root);
         }
@@ -559,17 +564,9 @@ size_t backupAll(char *dstDir, char *srcDir)
 {
     // historically Android mistakenly use mmapKey as mmapID
     // makes everything tricky with customize root
-#ifdef _WIN32
-        wstring strdstDir(char2wchar(dstDir));
-#else
-        string strdstDir(dstDir);
-#endif
+    MMKVPath_t strdstDir = getString(dstDir);
     if (srcDir) {
-#ifdef _WIN32
-        wstring root(char2wchar(srcDir));
-#else
-        string root(srcDir);
-#endif
+        MMKVPath_t root = getString(srcDir);
         if (root.length() > 0) {
             return MMKV::backupAllToDirectory(strdstDir, &root);
         }
@@ -584,17 +581,9 @@ size_t restoreAll(char *srcDir, char *dstDir)
 {
     // historically Android mistakenly use mmapKey as mmapID
     // makes everything tricky with customize root
-#ifdef _WIN32
-        wstring strSrcDir(char2wchar(srcDir));
-#else
-        string strSrcDir(srcDir);
-#endif
+    MMKVPath_t strSrcDir = getString(srcDir);
     if (dstDir) {
-#ifdef _WIN32
-        wstring root(char2wchar(dstDir));
-#else
-        string root(dstDir);
-#endif
+        MMKVPath_t root = getString(dstDir);
         if (root.length() > 0) {
             return MMKV::restoreAllFromDirectory(strSrcDir, &root);
         }
@@ -740,7 +729,8 @@ char* mmapID_c(MMKV* kv)
         char* char_mmid = (char*)malloc(str_mmid.length() + 1);
         if (char_mmid != NULL) {
             if (strcpy_s(char_mmid, str_mmid.length() + 1, str_mmid.c_str()) != 0) {
-                    return NULL;
+                free(char_mmid);
+                return NULL;
             }
             return char_mmid;
         }
@@ -755,7 +745,8 @@ char *cryptKey_c(MMKV* kv)
         char *char_cryptkey = (char*)malloc(str_cryptkey.length() + 1);
         if (char_cryptkey != NULL) {
             if (strcpy_s(char_cryptkey, str_cryptkey.length() + 1, str_cryptkey.c_str()) != 0) {
-                    return NULL;
+                free(char_cryptkey);
+                return NULL;
             }
             return char_cryptkey;
         }
