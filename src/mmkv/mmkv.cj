@@ -31,6 +31,11 @@ struct DataList {
     var data: CPointer<UIntNative> = CPointer<UIntNative>()
 }
 
+public struct NativeBuffer {
+    public var pointer: CPointer<Unit> = CPointer<Unit>()
+    public var size: Int32 = 0
+}
+
 public class MMKV {
     var mmkv: UInt64
     let sizeofSize_t: Int64 = unsafe { getSizeofSize_t() }
@@ -57,6 +62,7 @@ public class MMKV {
      * @param logLevel The log level of MMKV, defaults to {@link MMKVLogLevel#LevelInfo}.
      */
     public static func initializeMMKV(rootDir: String, logLevel: MMKVLogLevel): Unit {
+        checkLogLevel(logLevel)
         initializeMMKV(rootDir, logLevel, gCallbackHandler)
     }
 
@@ -79,6 +85,7 @@ public class MMKV {
      * @param handler The log Redirecting handler.
      */
     public static func initializeMMKV(rootDir: String, logLevel: MMKVLogLevel, handler: MMKVHandler): Unit {
+        checkLogLevel(logLevel)
         gCallbackHandler = handler
         unsafe {
             let cstr = LibC.mallocCString(rootDir)
@@ -93,6 +100,18 @@ public class MMKV {
      */
     public static func onExit(): Unit {
         unsafe { onExit_c() }
+    }
+
+    private static func checkLogLevel(level: MMKVLogLevel): Unit {
+        if (level < MMKVLogDebug || level > MMKVLogNone) {
+            throw MMKVException("Log level ${level} is illegal value!")
+        }
+    }
+
+    private static func checkMMKVMode(mode: MMKVMode): Unit {
+        if (mode < MMKV_SINGLE_PROCESS || mode > MMKV_MULTI_PROCESS) {
+            throw MMKVException("MMKVMode [${mode}] is illegal value!")
+        }
     }
 
     private static func checkMMKVHandle(kv: UInt64, mmapID: String): MMKV {
@@ -126,8 +145,9 @@ public class MMKV {
      * @param mode The process mode of the MMKV instance.
      * @return An MMKV instance.
      */
-    public static func defaultMMKV(mode: UInt32): MMKV {
+    public static func defaultMMKV(mode: MMKVMode): MMKV {
         checkRootDir()
+        checkMMKVMode(mode)
         let cryptKey = CPointer<UInt8>()
         let kv: UInt64 = unsafe { defaultMMKV_c(mode, CString(cryptKey)) }
         return checkMMKVHandle(kv, "mmkv.default")
@@ -139,7 +159,9 @@ public class MMKV {
      * @param cryptKey The encryption key of the MMKV instance (no more than 16 bytes).
      * @return An MMKV instance.
      */
-    public static func defaultMMKV(mode: UInt32, cryptKey: String): MMKV {
+    public static func defaultMMKV(mode: MMKVMode, cryptKey: String): MMKV {
+        checkRootDir()
+        checkMMKVMode(mode)
         var kv: UInt64 = 0
         unsafe {
             let cstr = LibC.mallocCString(cryptKey)
@@ -176,6 +198,7 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, mode: MMKVMode): MMKV {
         checkRootDir()
+        checkMMKVMode(mode)
         var kv: UInt64 = 0
         let cryptKey = CString(CPointer<UInt8>())
         let rootPath = CString(CPointer<UInt8>())
@@ -196,6 +219,7 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String): MMKV {
         checkRootDir()
+        checkMMKVMode(mode)
         var kv: UInt64 = 0
         let rootPath = CString(CPointer<UInt8>())
         unsafe {
@@ -239,6 +263,7 @@ public class MMKV {
      */
     public static func mmkvWithID(mmapID: String, mode: MMKVMode, cryptKey: String, rootPath: String): MMKV {
         checkRootDir()
+        checkMMKVMode(mode)
         var kv: UInt64 = 0
         unsafe {
             let cstrMmapID = LibC.mallocCString(mmapID)
@@ -479,7 +504,7 @@ public class MMKV {
         return ret
     }
 
-    public func getString(key: String, defaultValue: String): String {
+    public func getString(key: String, defaultValue!: String = ""): String {
         var ptr: CString
         unsafe {
             let cstr = LibC.mallocCString(key)
@@ -496,17 +521,7 @@ public class MMKV {
         }
     }
 
-    public func getString(key: String): String {
-        var defaultValue: String = ""
-        return getString(key, defaultValue)
-    }
-
-    public func getBytes(key: String): Array<Byte> {
-        var array: Array<Byte> = Array<Byte>()
-        return getBytes(key, array)
-    }
-
-    public func getBytes(key: String, defaultValue: Array<Byte>): Array<Byte> {
+    public func getBytes(key: String, defaultValue!: Array<Byte> = Array<Byte>()): Array<Byte> {
         var array: Array<Byte> = Array<Byte>()
         var ptrArr: CPointer<ByteArray>
         unsafe {
@@ -535,12 +550,7 @@ public class MMKV {
         }
     }
 
-    public func getStringSet(key: String): HashSet<String> {
-        var set = HashSet<String>()
-        return getStringSet(key, set)
-    }
-
-    public func getStringSet(key: String, defaultValue: HashSet<String>): HashSet<String> {
+    public func getStringSet(key: String, defaultValue!: HashSet<String> = HashSet<String>()): HashSet<String> {
         var set = HashSet<String>()
         var pDataList: CPointer<DataList>
         unsafe {
@@ -626,6 +636,7 @@ public class MMKV {
      */
     public func close(): Unit {
         unsafe { close_c(mmkv) }
+        mmkv = 0
     }
 
     /**
@@ -652,33 +663,6 @@ public class MMKV {
      */
     public func clearMemoryCache(): Unit {
         unsafe { clearMemoryCache_c(mmkv) }
-    }
-
-    /**
-     * Exclusively inter-process lock the MMKV instance.
-     * It will block and wait until it successfully locks the file.
-     * It will make no effect if the MMKV instance is created with {@link #SINGLE_PROCESS_MODE}.
-     */
-    public func lock(): Unit {
-        unsafe { lock_c(mmkv) }
-    }
-
-    /**
-     * Exclusively inter-process unlock the MMKV instance.
-     * It will make no effect if the MMKV instance is created with {@link #SINGLE_PROCESS_MODE}.
-     */
-    public func unlock(): Unit {
-        unsafe { unlock_c(mmkv) }
-    }
-
-    /**
-     * Try exclusively inter-process lock the MMKV instance.
-     * It will not block if the file has already been locked by another process.
-     * It will make no effect if the MMKV instance is created with {@link #SINGLE_PROCESS_MODE}.
-     * @return True if successfully locked, otherwise return immediately with False.
-     */
-    public func tryLock(): Bool {
-        unsafe { tryLock_c(mmkv) }
     }
 
     /**
@@ -829,27 +813,12 @@ public class MMKV {
     }
 
     /**
-     * Check inter-process content change manually.
-     */
-    public func checkContentChanged(): Unit {
-        unsafe { checkContentChanged_c(mmkv) }
-    }
-
-    static func checkLogLevel(level: MMKVLogLevel): MMKVLogLevel {
-        if (level >= MMKVLogDebug && level <= MMKVLogNone) {
-            return level
-        } else {
-            throw MMKVException("Log level ${level} is illegal value!")
-        }
-    }
-
-    /**
      * Set the log level of MMKV.
      * @param level Defaults to {@link MMKVLogLevel#LevelInfo}.
      */
     public static func setLogLevel(level: MMKVLogLevel): Unit {
-        let logLevel = checkLogLevel(level)
-        unsafe { setLogLevel_c(logLevel) }
+        checkLogLevel(level)
+        unsafe { setLogLevel_c(level) }
     }
 
     /**
@@ -905,32 +874,29 @@ public class MMKV {
         unsafe { pageSize_c() }
     }
 
-    public func creatBuffer(size: UIntNative): UIntNative {
+    public func creatBuffer(size: UIntNative): NativeBuffer {
         var CPtrAddr: CPointer<Unit> = unsafe { malloc(size) }
         if (CPtrAddr.isNull()) {
-                throw MMKVException("Malloc failed!")
-            }
-        var UIntPtrAddr: UIntNative = CPtrAddr.toUIntNative()
-        return UIntPtrAddr
+            throw MMKVException("Malloc failed!")
+        }
+        var buffer: NativeBuffer = NativeBuffer()
+        buffer.pointer = CPtrAddr
+        buffer.size = Int32(size)
+        return buffer
     }
 
-    public func CPtrCoercion(UIntPtrAddr: UIntNative): CPointer<Unit> {
-        return unsafe { CPtrCoercion_c(UIntPtrAddr) }
-    }
-    public func destoryBuffer(UIntPtrAddr: UIntNative): Unit {
-        var CPtrAddr: CPointer<Unit> = CPtrCoercion(UIntPtrAddr)
-        unsafe { free(CPtrAddr) }
+    public func destoryBuffer(buffer: NativeBuffer): Unit {
+        unsafe { free(buffer.pointer) }
     }
 
     /**
      * Write the value of the key to the native buffer.
      * @return The size written. Return -1 on any error.
      */
-    public func writeValueToBuffer(key: String, UIntPtrAddr: UIntNative, size: Int32): Int32 {
-        var CPtrAddr: CPointer<Unit> = CPtrCoercion(UIntPtrAddr)
+    public func writeValueToBuffer(key: String, buffer: NativeBuffer): Int32 {
         unsafe {
             var cstr = LibC.mallocCString(key)
-            var ret = writeValueToBuffer_c(mmkv, cstr, CPtrAddr, size)
+            var ret = writeValueToBuffer_c(mmkv, cstr, buffer.pointer, buffer.size)
             LibC.free(cstr)
             return ret
         }
@@ -1052,5 +1018,4 @@ public class MMKV {
             LibC.free(cstr)
         }
     }
-
 }

@@ -656,12 +656,6 @@ const char *version_c()
     return MMKV_VERSION;
 }
 
-
-void *CPtrCoercion_c(uint64_t Addr)
-{
-    return (void*)(Addr);
-}
-
 int32_t writeValueToBuffer_c(MMKV *kv, char* key, void *ptr, int32_t size)
 {
     if (kv && key && ptr != NULL) {

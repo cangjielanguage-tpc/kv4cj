@@ -49,13 +49,11 @@ foreign {
     func backupAll(dstDir: CString, srcDir: CString): UInt64
     func restoreAll(srcDir: CString, dstDir: CString): UInt64
 
-    func checkContentChanged_c(kv: UInt64): Unit
     func setLogLevel_c(level: MMKVLogLevel): Unit
     func setCallbackHandler(handler: MMKVHandler): Unit
     func isFileValid_c(mmapID: CString, rootPath: CString): Bool
     func pageSize_c(): Int64
 
-    func CPtrCoercion_c(Addr: UIntNative): CPointer<Unit>
     func writeValueToBuffer_c(mmkv: UInt64, key: CString, ptr: CPointer<Unit>, size: Int32): Int32
     func getValueSize_c(mmkv: UInt64, key: CString, actualSize: Bool): UInt64
     func containsKey_c(mmkv: UInt64, key: CString): Bool
