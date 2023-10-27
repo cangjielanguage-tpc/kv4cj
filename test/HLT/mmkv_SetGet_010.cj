@@ -18,10 +18,10 @@ public class mmkv_SetGet_010{
         var hashSet2 : HashSet<String> = HashSet<String>(["111"])
         println("set: ${mmkv.set("mmkv_set_StringHashSet_001",hashSet)}")
         println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_001")}")
-        println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_001",hashSet2)}")
+        println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_001",defaultValue:hashSet2)}")
         @Assert(mmkv.set("mmkv_set_StringHashSet_001_2",hashSet),true)
         @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_001_2"),hashSet)
-        @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_001_2",hashSet2),hashSet)
+        @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_001_2",defaultValue:hashSet2),hashSet)
     }
     @TestCase
     public func mmkv_set_StringHashSet_002():Unit{
@@ -45,15 +45,15 @@ public class mmkv_SetGet_010{
     public func mmkv_set_StringHashSet_004():Unit{
         println("---------------------------------mmkv_set_StringHashSet_004------------------------------")
         var hashSet2 : HashSet<String> = HashSet<String>(["aaa","bbb","ccc"])
-        println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_004",hashSet2)}")
-        @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_004_2",hashSet2),hashSet2)
+        println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_004",defaultValue:hashSet2)}")
+        @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_004_2",defaultValue:hashSet2),hashSet2)
     }
     @TestCase
     public func mmkv_set_StringHashSet_005():Unit{
         println("---------------------------------mmkv_set_StringHashSet_005------------------------------")
         var hashSet2 : HashSet<String> = HashSet<String>()
-        println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_005",hashSet2)}")
-        @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_005_2",hashSet2),hashSet2)
+        println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_005",defaultValue:hashSet2)}")
+        @Assert(mmkv.getStringSet("mmkv_set_StringHashSet_005_2",defaultValue:hashSet2),hashSet2)
     }
     @TestCase
     public func mmkv_set_StringHashSet_006():Unit{

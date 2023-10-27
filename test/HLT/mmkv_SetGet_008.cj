@@ -15,10 +15,10 @@ public class mmkv_SetGet_008{
         println("---------------------------------mmkv_set_String_001------------------------------")
         println("set: ${mmkv.set("mmkv_set_String_001","3.1415926")}")
         println("getString: ${mmkv.getString("mmkv_set_String_001")}")
-        println("getString: ${mmkv.getString("mmkv_set_String_001","5.0")}")
+        println("getString: ${mmkv.getString("mmkv_set_String_001",defaultValue:"5.0")}")
         @Assert(mmkv.set("mmkv_set_String_001_2","3.1415926"),true)
         @Assert(mmkv.getString("mmkv_set_String_001_2"),"3.1415926")
-        @Assert(mmkv.getString("mmkv_set_String_001_2","5.0"),"3.1415926")
+        @Assert(mmkv.getString("mmkv_set_String_001_2",defaultValue:"5.0"),"3.1415926")
     }
     @TestCase
     public func mmkv_set_String_002():Unit{
@@ -37,14 +37,14 @@ public class mmkv_SetGet_008{
     @TestCase
     public func mmkv_set_String_004():Unit{
         println("---------------------------------mmkv_set_String_004------------------------------")
-        println("getString: ${mmkv.getString("mmkv_set_String_004","0.1")}")
-        @Assert(mmkv.getString("mmkv_set_String_004_2","0.1"),"0.1")
+        println("getString: ${mmkv.getString("mmkv_set_String_004",defaultValue:"0.1")}")
+        @Assert(mmkv.getString("mmkv_set_String_004_2",defaultValue:"0.1"),"0.1")
     }
     @TestCase
     public func mmkv_set_String_005():Unit{
         println("---------------------------------mmkv_set_String_005------------------------------")
-        println("getString: ${mmkv.getString("mmkv_set_String_005","-1.56789")}")
-        @Assert(mmkv.getString("mmkv_set_String_005_2","-1.56789"),"-1.56789")
+        println("getString: ${mmkv.getString("mmkv_set_String_005",defaultValue:"-1.56789")}")
+        @Assert(mmkv.getString("mmkv_set_String_005_2",defaultValue:"-1.56789"),"-1.56789")
     }
     @TestCase
     public func mmkv_set_String_006():Unit{

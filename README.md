@@ -94,7 +94,7 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 
 ### 编译构建
 
-前提：参考 https://github.com/Tencent/MMKV 官网安装 `MMKV`，版本为 `V1.2.15`。
+前提：参考 https://github.com/Tencent/MMKV/archive/refs/tags/v1.2.15.tar.gz 官网安装 `MMKV`，版本为 `V1.2.15`。
 
 #### MMKV编译
 
@@ -155,6 +155,8 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 
 示例代码如下：
 
+testExample1.cj
+
 ```cangjie
 from  kv4cj import mmkv.*
 
@@ -164,10 +166,17 @@ main() {
 }
 ```
 
+编译运行：
+
+```
+cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample1.cj -o main
+```
+
 执行结果如下：
 
-```shell
-0
+```
+[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
+[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
 ```
 
 #### defaultMMKV功能示例
@@ -175,6 +184,8 @@ main() {
 功能示例描述：创建全局的实例
 
 示例代码如下：
+
+testExample2.cj
 
 ```cangjie
 from kv4cj import mmkv.*
@@ -186,10 +197,21 @@ main() {
 }
 ```
 
+编译运行：
+
+```
+cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample2.cj -o main
+```
+
 执行结果如下：
 
-```shell
-0
+```
+[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
+[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
+[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/mmkv.default
+[I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/mmkv.default.crc
+[I] <MMKV_IO.cpp:81::loadFromFile> loading [mmkv.default] with 0 actual size, file size 4096, InterProcess 0, meta info version:0
+[I] <MMKV_IO.cpp:130::loadFromFile> loaded [mmkv.default] with 0 key-values
 ```
 
 #### mmkvWithID功能示例
@@ -198,20 +220,34 @@ main() {
 
 示例代码如下：
 
+testExample3.cj
+
 ```cangjie
 from kv4cj import mmkv.*
 
 main() {
-	MMKV.initializeMMKV("rootdir")
-	var mmkv = MMKV.mmkvWithID("MyID")
-	return 0
+    MMKV.initializeMMKV("rootdir")
+    var mmkv = MMKV.mmkvWithID("MyID")
+    return 0
 }
+```
+
+编译运行：
+
+```
+cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample3.cj -o main
 ```
 
 执行结果如下：
 
-```shell
-0
+```
+[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
+[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
+[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/MyID
+[I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/MyID.crc
+[I] <MMKV_IO.cpp:81::loadFromFile> loading [MyID] with 133 actual size, file size 4096, InterProcess 0, meta info version:3
+[I] <MMKV_IO.cpp:86::loadFromFile> loading [MyID] with crc 621142152 sequence 1 version 3
+[I] <MMKV_IO.cpp:130::loadFromFile> loaded [MyID] with 3 key-values
 ```
 
 #### 存取key-value
@@ -220,14 +256,16 @@ main() {
 
 示例代码如下：
 
+testExample4.cj
+
 ```cangjie
 from kv4cj import mmkv.*
 
 main() {
-	MMKV.initializeMMKV("rootdir")
-	var kv = MMKV.mmkvWithID("MyID")
-	kv.set("bool", true)
-	var value = kv.getBool("bool")
+    MMKV.initializeMMKV("rootdir")
+    var kv = MMKV.mmkvWithID("MyID")
+    kv.set("bool", true)
+    var value = kv.getBool("bool")
 
     kv.set("int32", 0x11223344)
     var iValue = kv.getInt32("int32")
@@ -235,14 +273,26 @@ main() {
     kv.set("string", "Hello from mmkv")
     var str = kv.getString("string")
 
-	return 0
+    return 0
 }
+```
+
+编译运行：
+
+```
+cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample4.cj -o main
 ```
 
 执行结果如下：
 
-```shell
-0
+```
+[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
+[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
+[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/MyID
+[I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/MyID.crc
+[I] <MMKV_IO.cpp:81::loadFromFile> loading [MyID] with 133 actual size, file size 4096, InterProcess 0, meta info version:3
+[I] <MMKV_IO.cpp:86::loadFromFile> loading [MyID] with crc 621142152 sequence 1 version 3
+[I] <MMKV_IO.cpp:130::loadFromFile> loaded [MyID] with 3 key-values
 ```
 
 ## 开源协议

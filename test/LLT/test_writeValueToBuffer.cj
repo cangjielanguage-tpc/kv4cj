@@ -12,14 +12,12 @@ from std import core.*
 @TestCase
 public func writeValueToBuffer_test00(kv:MMKV): Unit {
     kv.set("set0", "hello cangjie writeValueToBuffer_00")
-    var p0 = kv.creatBuffer(200)
-    
-    var size = kv.writeValueToBuffer("set0", p0, 100)
-    var p0Temp = kv.CPtrCoercion(p0)
-    var p2:CString = CString(CPointer<UInt8>(p0Temp))
-    var str:String = p2.toString()
+    var nbuff = kv.creatBuffer(200)
+
+    var size = kv.writeValueToBuffer("set0", nbuff)
+    var str:String = CString(CPointer<UInt8>(nbuff.pointer)).toString()
     var str_input = String("hello cangjie writeValueToBuffer_00")
-    kv.destoryBuffer(p0)
+    kv.destoryBuffer(nbuff)
 
     let strBool = (!str.equals(str_input)) && (size != 35)
     @Assert(strBool,false)
@@ -28,16 +26,14 @@ public func writeValueToBuffer_test00(kv:MMKV): Unit {
 @TestCase
 public func writeValueToBuffer_test01(kv:MMKV): Unit {
     kv.set("set1", Float64(6437347329.943287))
-    var p0 = kv.creatBuffer(50)
-    
-    var size = kv.writeValueToBuffer("set1", p0, 50)
-    var p0Temp = kv.CPtrCoercion(p0)
-    var p1 = unsafe { CPointer<Float64>(p0Temp) }
-    var i0 = kv.getFloat64("set1")
-    let p2: Float64 = unsafe { p1.read() }
-    kv.destoryBuffer(p0)
+    var nbuff = kv.creatBuffer(50)
 
-    let strBool = (p2 != 6437347329.943287 && size != 8)
+    var size = kv.writeValueToBuffer("set1", nbuff)
+    var i0 = kv.getFloat64("set1")
+    let p2: Float64 = unsafe { CPointer<Float64>(nbuff.pointer).read() }
+    kv.destoryBuffer(nbuff)
+
+    let strBool = (p2 != i0 && size != 8)
     @Assert(strBool,false)
 
 }

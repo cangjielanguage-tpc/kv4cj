@@ -17,10 +17,10 @@ public class mmkv_SetGet_009{
         var array2 : Array<Byte> = "aaa".toUtf8Array()
         println("set: ${mmkv.set("mmkv_set_StringArray_001",array)}")
         println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_001")}")
-        println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_001",array2)}")
+        println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_001",defaultValue:array2)}")
         @Assert(mmkv.set("mmkv_set_StringArray_001_2",array),true)
         @Assert(mmkv.getBytes("mmkv_set_StringArray_001_2"),array)
-        @Assert(mmkv.getBytes("mmkv_set_StringArray_001_2",array2),array)
+        @Assert(mmkv.getBytes("mmkv_set_StringArray_001_2",defaultValue:array2),array)
     }
     @TestCase
     public func mmkv_set_StringArray_002():Unit{
@@ -41,15 +41,15 @@ public class mmkv_SetGet_009{
     public func mmkv_set_StringArray_004():Unit{
         println("---------------------------------mmkv_set_StringArray_004------------------------------")
         var array2 : Array<Byte> = "aaa".toUtf8Array()
-        println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_004",array2)}")
-        @Assert(mmkv.getBytes("mmkv_set_StringArray_004_2",array2),array2)
+        println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_004",defaultValue:array2)}")
+        @Assert(mmkv.getBytes("mmkv_set_StringArray_004_2",defaultValue:array2),array2)
     }
     @TestCase
     public func mmkv_set_StringArray_005():Unit{
         println("---------------------------------mmkv_set_StringArray_005------------------------------")
         var array2 : Array<Byte> = "".toUtf8Array()
-        println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_005",array2)}")
-        @Assert(mmkv.getBytes("mmkv_set_StringArray_005_2",array2),array2)
+        println("getBytes: ${mmkv.getBytes("mmkv_set_StringArray_005",defaultValue:array2)}")
+        @Assert(mmkv.getBytes("mmkv_set_StringArray_005_2",defaultValue:array2),array2)
     }
     @TestCase
     public func mmkv_set_StringArray_006():Unit{

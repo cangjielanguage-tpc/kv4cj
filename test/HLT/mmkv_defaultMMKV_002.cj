@@ -33,13 +33,27 @@ public class mmkv_defaultMMKV_002{
     public func mmkv_defaultMMKV_mode_003():Unit{
         println("---------------------------------mmkv_defaultMMKV_mode_003------------------------------")
         MMKV.initializeMMKV("defaultMMKV_011")
-        MMKV.defaultMMKV(3)
+        var eMessage = ""
+        try{
+            MMKV.defaultMMKV(3)
+        } catch (e:MMKVException){
+            println(e.message)
+            eMessage = e.message
+        }
+        @Assert(eMessage,"MMKVMode [3] is illegal value!")
     }
     @TestCase
     public func mmkv_defaultMMKV_mode_004():Unit{
         println("---------------------------------mmkv_defaultMMKV_mode_004------------------------------")
         MMKV.initializeMMKV("defaultMMKV_012")
-        MMKV.defaultMMKV(0)
+        var eMessage = ""
+        try{
+            MMKV.defaultMMKV(0)
+        } catch (e:MMKVException){
+            println(e.message)
+            eMessage = e.message
+        }
+        @Assert(eMessage,"MMKVMode [0] is illegal value!")
     }
-    
+
 }

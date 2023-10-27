@@ -23,7 +23,13 @@ public class mmkv_mmkvWithID_004{
     public func mmkv_mmkvWithID_mmapCrypt_003():Unit{
         println("---------------------------------mmkv_mmkvWithID_mmapCrypt_003------------------------------")
         MMKV.initializeMMKV("mmkvWithID_mmapCrypt_003")
-        MMKV.mmkvWithID("mmapCrypt_003", 3, "1234567890123456")
-        @Assert(File.exists("./mmkvWithID_mmapCrypt_003/mmapCrypt_003"),true)
+        var eMessage = ""
+        try{
+            MMKV.mmkvWithID("mmapCrypt_003", 3, "1234567890123456")
+        } catch (e:MMKVException){
+            println(e.message)
+            eMessage = e.message
+        }
+        @Assert(eMessage,"MMKVMode [3] is illegal value!")
     }
 }
