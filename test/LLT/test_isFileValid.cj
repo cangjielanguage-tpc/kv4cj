@@ -12,16 +12,13 @@ func test_isFileValid01(kv: MMKV): Unit {
         var value = "string-" + i.toString()
         var ret = kv.set(key, value)
         @Assert(ret, true)
-       
+
     }
     var temp: Bool = true
     if (!MMKV.isFileValid("test_isFileValid")) {
         temp = false
     }
     @Assert(temp, true)
-    kv.clearMemoryCache()
-    MMKV.isFileValid("test_isFileValid")
-
 }
 
 main() {

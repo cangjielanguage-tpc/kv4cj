@@ -720,7 +720,14 @@ public class MMKV {
 testCheckFile.cj
 
 ```
+// EXEC: cjc %import-path %L %l %f
+// EXEC: ./main
+
 from kv4cj import mmkv.*
+from std import collection.*
+from std import format.*
+from std import core.*
+from std import fs.*
 
 main(): Int64 {
     MMKV.initializeMMKV("rootdir")
@@ -738,7 +745,7 @@ main(): Int64 {
         return -1
     }
 
-    kv.clearMemoryCache()
+    File.delete("rootdir/test_isFileValid.crc")
     if (MMKV.isFileValid("test_isFileValid")) {
         return -1
     }
@@ -760,11 +767,9 @@ cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testChe
 [I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
 [I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/test_isFileValid
 [I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/test_isFileValid.crc
-[I] <MMKV_IO.cpp:81::loadFromFile> loading [test_isFileValid] with 0 actual size, file size 4096, InterProcess 0, meta info version:1
+[I] <MMKV_IO.cpp:81::loadFromFile> loading [test_isFileValid] with 0 actual size, file size 4096, InterProcess 0, meta info version:0
 [I] <MMKV_IO.cpp:130::loadFromFile> loaded [test_isFileValid] with 0 key-values
 [I] <MMKV_IO.cpp:451::writeActualSize> [test_isFileValid] increase sequence to 1, crc 1285129681, actualSize 4
-[I] <MMKV.cpp:290::clearMemoryCache> clearMemoryCache [test_isFileValid]
-[I] <MemoryFile.cpp:103::close> closing fd[0x3], rootdir/test_isFileValid
 ```
 
 ### 7  获取内存相关信息
