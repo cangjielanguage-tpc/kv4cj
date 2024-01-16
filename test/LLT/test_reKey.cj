@@ -14,23 +14,23 @@ public func reKey_test00(kv:MMKV): Unit {
 
     var rekeybool: Bool = kv.reKey("rekeyrekey")
     @Assert(rekeybool, true)
-   
+
     var reKey_kvStr1: String = kv.cryptKey()
-    var s0 = String("rekeyrekey")
-    
+    var s0 = "rekeyrekey"
+
     @Assert(reKey_kvStr1 == s0, true)
-    
+
     var rekeybool1: Bool = kv.reKey("")
     @Assert(rekeybool1, true)
     var reKey_kvStr: String = kv.cryptKey()
 
-    var s01 = String("")
+    var s01 = ""
     @Assert(reKey_kvStr == s01, true)
-    
+
     kv.checkReSetCryptKey("")
     var rekeybool11: Bool = kv.reKey("XXXxxxrekey")
     @Assert(rekeybool11, true)
-    
+
 }
 
 @TestCase
@@ -39,14 +39,14 @@ public func reKey_test01(kv:MMKV): Unit {
     kv.reKey("")
     var rekeybool11: Bool = kv.reKey("XXXxxxrekey")
     @Assert(rekeybool11, true)
-    
+
     var rekeybool: Bool = kv.reKey("XXXxxxrekey")
     @Assert(rekeybool, true)
 
     var reKey_kvStr1: String = kv.cryptKey()
-    var s0 = String("XXXxxxrekey")
+    var s0 = "XXXxxxrekey"
     @Assert(reKey_kvStr1 == s0, true)
-    
+
 }
 
 main() {

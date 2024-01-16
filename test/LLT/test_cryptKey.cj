@@ -13,14 +13,14 @@ from std import core.*
 public func cryptKey_test00(kv:MMKV): Unit {
 
     var cryptKey_kvStr: String = kv.cryptKey()
-    var s0 = String("")
+    var s0 = ""
     @Assert(cryptKey_kvStr, s0)
 }
 @TestCase
 public func cryptKey_test01(kv:MMKV): Unit {
 
     var cryptKey_kvStr: String = kv.cryptKey()
-    var s0 = String("cryptKeyXXXX")
+    var s0 = "cryptKeyXXXX"
     @Assert(cryptKey_kvStr, s0)
 }
 

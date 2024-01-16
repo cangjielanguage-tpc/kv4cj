@@ -30,11 +30,11 @@ public func set_get_test(kv:MMKV): Unit {
 
     kv.set("set7", "hello cangjie")
     var string_get0: String = kv.getString("set7")
-    var s2 = String("hello cangjie")
+    var s2 = "hello cangjie"
     @Assert(string_get0, s2)
 
     var string_get1: String = kv.getString("set8", defaultValue:"mmkv default string")
-    var s3 = String("mmkv default string")
+    var s3 = "mmkv default string"
     @Assert(string_get1, s3)
 
 }
