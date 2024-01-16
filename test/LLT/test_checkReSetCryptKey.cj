@@ -11,12 +11,12 @@ from std import core.*
 
 
 main(): Int64 {
-    var ret = 0 
+    var ret = 0
     MMKV.initializeMMKV("rootdirreKey")
     var checkReSetCryptKey_test = CheckReSetCryptKey_test()
     checkReSetCryptKey_test.checkReSetCryptKey_test00()
     checkReSetCryptKey_test.checkReSetCryptKey_test01()
-    
+
     return ret
 }
 
@@ -28,7 +28,7 @@ public class CheckReSetCryptKey_test{
         kv.checkReSetCryptKey("") // nothing to do
         kv.checkReSetCryptKey("rekeyrekey") // "setting new aes key"
         var reKey_kvStr1: String = kv.cryptKey()
-        var s0 = String("rekeyrekey")
+        var s0 = "rekeyrekey"
         @Assert(s0,reKey_kvStr1)
         kv.checkReSetCryptKey("rekeyrekey") // nothing to do
     }
@@ -36,15 +36,15 @@ public class CheckReSetCryptKey_test{
     public func checkReSetCryptKey_test01(): Unit {
         var kv: MMKV = MMKV.mmkvWithID("tescheckReSetCryptKey01", 1, "checkKeyXXXX")
         kv.checkReSetCryptKey("") // "reset aes key"
-    
+
         var reKey_kvStr0: String = kv.cryptKey()
-        var s0 = String("")
+        var s0 = ""
         @Assert(s0,reKey_kvStr0)
-        
+
         kv.checkReSetCryptKey("XXXxxxrekey")
 
         var reKey_kvStr1: String = kv.cryptKey()
-        var s1 = String("XXXxxxrekey")
+        var s1 = "XXXxxxrekey"
         @Assert(s1,reKey_kvStr1)
     }
 }

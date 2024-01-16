@@ -10,7 +10,7 @@ public func checkReSetCryptKey_test00(kv: MMKV): Bool {
     kv.checkReSetCryptKey("") // nothing to do
     kv.checkReSetCryptKey("rekeyrekey") // "setting new aes key"
     var reKey_kvStr1: String = kv.cryptKey()
-    var s0 = String("rekeyrekey")
+    var s0 = "rekeyrekey"
     if (reKey_kvStr1 != s0) {
         return false
     }
@@ -22,14 +22,14 @@ public func checkReSetCryptKey_test01(kv: MMKV): Bool {
     kv.checkReSetCryptKey("") // "reset aes key"
 
     var reKey_kvStr0: String = kv.cryptKey()
-    var s0 = String("")
+    var s0 = ""
     if (reKey_kvStr0 != s0) {
         return false
     }
     kv.checkReSetCryptKey("XXXxxxrekey")
 
     var reKey_kvStr1: String = kv.cryptKey()
-    var s1 = String("XXXxxxrekey")
+    var s1 = "XXXxxxrekey"
     if (reKey_kvStr1 != s1) {
         return false
     }
