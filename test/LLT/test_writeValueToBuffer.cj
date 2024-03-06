@@ -15,6 +15,7 @@ public func writeValueToBuffer_test00(kv:MMKV): Unit {
     var nbuff = kv.creatBuffer(200)
 
     var size = kv.writeValueToBuffer("set0", nbuff)
+    unsafe { CPointer<UInt8>(nbuff.pointer).write(Int64(size), 0) }
     var str:String = CString(CPointer<UInt8>(nbuff.pointer)).toString()
     var str_input = "hello cangjie writeValueToBuffer_00"
     kv.destoryBuffer(nbuff)

@@ -32,5 +32,5 @@ make
 cd  ${kv4cj_path}/
 echo start build kv4cj
 cjpm build -V
-cp ${kv4cj_path}/lib/*.so ${kv4cj_path}/build/release/kv4cj/
+cp ${kv4cj_path}/lib/*.so ${kv4cj_path}/target/release/kv4cj/
 echo end build kv4cj

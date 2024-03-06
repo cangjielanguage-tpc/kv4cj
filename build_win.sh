@@ -27,5 +27,5 @@ make
 cd  ${lib_path}/
 echo start build kv4cj
 cjpm build -V
-cp ${lib_path}/lib/*.dll ${lib_path}/build/release/kv4cj/
+cp ${lib_path}/lib/*.dll ${lib_path}/target/release/kv4cj/
 echo end build kv4cj
