@@ -3,9 +3,9 @@
         "Name": "MMKV",
         "License": "BSD 3-Clause license",
         "License File": "LICENSE",
-        "Version Number": "v1.2.15",
         "Owner": "Tencent"
         "Upstream URL": "https://github.com/Tencent/MMKV",
+        "Version Number": "v1.2.15",
         "Description": "MMKV is an efficient, small, easy-to-use mobile key-value storage framework used in the WeChat application."
     }
 ]
