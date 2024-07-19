@@ -1,7 +1,7 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from  kv4cj import mmkv.*
+import kv4cj.*
 
 main() {
 	MMKV.initializeMMKV("rootdir")

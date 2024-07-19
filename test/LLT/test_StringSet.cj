@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import collection.*
+import kv4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.collection.*
 
 @TestCase
 func testStringSet1(kv: MMKV): Unit {

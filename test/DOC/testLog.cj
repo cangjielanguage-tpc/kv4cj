@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 main(): Int64 {
     var callbackHandler: MMKVHandler = MMKVHandler()

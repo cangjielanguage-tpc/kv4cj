@@ -208,10 +208,10 @@ testInit.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 main() {
     MMKV.initializeMMKV("rootdir")
@@ -454,10 +454,10 @@ testSetGet.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 main() {
     MMKV.initializeMMKV("rootdir")
@@ -582,10 +582,10 @@ testRemove.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 func test_removeValueForKey1(kv: MMKV): Int64 {
     let key: String = "key"
@@ -656,7 +656,7 @@ public class MMKV {
 testRootdir.cj
 
 ```
-from kv4cj import mmkv.*
+import kv4cj.*
 
 main(): Int64 {
     MMKV.initializeMMKV("rootdir")
@@ -723,11 +723,11 @@ testCheckFile.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
-from std import fs.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
+import std.fs.*
 
 main(): Int64 {
     MMKV.initializeMMKV("rootdir")
@@ -848,10 +848,10 @@ testMemory.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 public func allKeys_test00(kv:MMKV): Bool {
     kv.set("set0", Float64(6437347329.943287))
@@ -997,10 +997,10 @@ testBackupAndRestore.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 func setValue(mmkvID: String): Unit {
     var kv: MMKV = MMKV.mmkvWithID(mmkvID)
@@ -1220,10 +1220,10 @@ public class MMKV {
 testLog.cj
 
 ```
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 main(): Int64 {
     var callbackHandler: MMKVHandler = MMKVHandler()
@@ -1309,10 +1309,10 @@ testException.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 main(): Unit {
     try {
@@ -1391,10 +1391,10 @@ testNativeBuffer.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 main() {
     MMKV.initializeMMKV("rootdir")
@@ -1471,10 +1471,10 @@ testCryptkey.cj
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
 
 public func checkReSetCryptKey_test00(kv: MMKV): Bool {
     kv.checkReSetCryptKey("") // nothing to do

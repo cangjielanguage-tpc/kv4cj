@@ -1,13 +1,13 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import collection.*
-from std import format.*
+import kv4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.collection.*
+import std.format.*
 
-from std import core.*
+import std.core.*
 
 @TestCase
 public func cryptKey_test00(kv:MMKV): Unit {

@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
-from std import os.posix.*
+import kv4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.fs.*
+import std.os.posix.*
 
 var rootDir = "/tmp/mmkv"
 var backupDir = "/tmp/mmkv_backup"

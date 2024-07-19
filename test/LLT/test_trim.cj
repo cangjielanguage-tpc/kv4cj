@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
+import kv4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.fs.*
 
 @TestCase
 func test_trim01(): Unit {
