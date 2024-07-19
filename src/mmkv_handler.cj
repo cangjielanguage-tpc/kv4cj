@@ -1,8 +1,8 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
 
-package mmkv
+package kv4cj
 
 public type MMKVLogLevel = Int32
 public let MMKVLogDebug: MMKVLogLevel = 0 // not available for release/product build

@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import fs.*
-from std import unittest.*
-from std import unittest.testmacro.*
+import kv4cj.*
+import std.fs.*
+import std.unittest.*
+import std.unittest.testmacro.*
 @TestCase
 func test_handler01(): Int64 {
     var callbackHandler: MMKVHandler = MMKVHandler()

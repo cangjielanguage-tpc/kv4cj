@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
-from kv4cj import mmkv.*
-from std import collection.*
-from std import format.*
-from std import core.*
-from std import fs.*
+import kv4cj.*
+import std.collection.*
+import std.format.*
+import std.core.*
+import std.fs.*
 
 main(): Int64 {
     MMKV.initializeMMKV("rootdir")

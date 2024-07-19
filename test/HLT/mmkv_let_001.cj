@@ -1,6 +1,6 @@
 //3rd_party_lib:kv4cj/build/kv4cj
 
-from kv4cj import mmkv.*
+import kv4cj.*
 
 @Test
 public class mmkv_let_001{

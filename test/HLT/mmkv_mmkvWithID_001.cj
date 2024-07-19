@@ -1,8 +1,8 @@
 //3rd_party_lib:kv4cj/build/kv4cj
 
-from kv4cj import mmkv.*
-from std import fs.*
-from std import os.*
+import kv4cj.*
+import std.fs.*
+import std.os.*
 
 @Test
 public class mmkv_mmkvWithID_001{
