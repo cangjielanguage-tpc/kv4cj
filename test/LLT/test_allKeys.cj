@@ -1,4 +1,4 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
@@ -8,15 +8,6 @@ import std.collection.*
 import std.format.*
 
 import std.core.*
-
-
-
-main(): Int64 {
-    var ret = 0
-    var allKeys_test = AllKeys_test()
-    allKeys_test.allKeys_test00()
-    return ret
-}
 
 @Test
 public class AllKeys_test{

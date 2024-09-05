@@ -1,4 +1,4 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
@@ -6,22 +6,15 @@ import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
 import std.format.*
-
 import std.core.*
 
-
-main(): Int64 {
-    var ret = 0
-    MMKV.initializeMMKV("rootdirreKey")
-    var checkReSetCryptKey_test = CheckReSetCryptKey_test()
-    checkReSetCryptKey_test.checkReSetCryptKey_test00()
-    checkReSetCryptKey_test.checkReSetCryptKey_test01()
-
-    return ret
-}
-
 @Test
-public class CheckReSetCryptKey_test{
+public class CheckReSetCryptKey_test {
+    @BeforeAll
+    func setup() {
+        MMKV.initializeMMKV("rootdirreKey")
+    }
+
     @TestCase
     public func checkReSetCryptKey_test00(): Unit {
         var kv: MMKV = MMKV.mmkvWithID("testcheckReSetCryptKey00")

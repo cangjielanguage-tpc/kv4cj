@@ -1,40 +1,74 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
 import std.unittest.*
 import std.unittest.testmacro.*
 
-@TestCase
-func test_removeValueForKey1(kv: MMKV): Unit {
-    let key: String = "key"
-    let value: String = "test_removeValueForKey1"
+@Test
+public class RemoveValueForKeyTest {
+    @BeforeAll
+    func setup() {
+        MMKV.initializeMMKV("rootdir")
+    }
+    @TestCase[kv in [ MMKV.mmkvWithID("test_removeValueForKey") ]]
+    func test_removeValueForKey1(kv: MMKV): Unit {
+        let key: String = "key"
+        let value: String = "test_removeValueForKey1"
 
-    var ret = kv.set(key, value)
-    @Assert(ret, true)
-    
-    kv.removeValueForKey(key)
-    var out = kv.getString("key")
-    @Assert(out == value, false)
-}
+        var ret = kv.set(key, value)
+        @Assert(ret, true)
 
-@TestCase
-func test_removeValueForKey2(kv: MMKV): Unit {
-    let key: String = "key"
-    let value: String = "test_removeValueForKey2"
+        kv.removeValueForKey(key)
+        var out = kv.getString("key")
+        @Assert(out == value, false)
+    }
 
-    var ret = kv.set(key, value)
-    @Assert(ret, true)
+    @TestCase[kv in [ MMKV.mmkvWithID("test_removeValueForKey") ]]
+    func test_removeValueForKey2(kv: MMKV): Unit {
+        let key: String = "key"
+        let value: String = "test_removeValueForKey2"
 
-    kv.removeValueForKey("")
+        var ret = kv.set(key, value)
+        @Assert(ret, true)
 
-    var out = kv.getString("key")
-    @Assert(out == value, true)
-}
+        kv.removeValueForKey("")
 
-main() {
-    MMKV.initializeMMKV("rootdir")
-    var kv: MMKV = MMKV.mmkvWithID("test_removeValueForKey")
-    test_removeValueForKey1(kv)
-    test_removeValueForKey2(kv)
+        var out = kv.getString("key")
+        @Assert(out == value, true)
+    }
+
+    @TestCase[kv in [ MMKV.mmkvWithID("test_removeValuesForKeys") ]]
+    func test_removeValuesForKeys01(kv: MMKV): Unit {
+        for (i in 0..100) {
+            var key = "key-" + i.toString()
+            var value = "string-" + i.toString()
+            var ret = kv.set(key, value)
+
+            @Assert(ret, true)
+        }
+
+        var keys = Array<String>(10, item: "")
+        for (i in 0..10) {
+            var key = "key-" + i.toString()
+            keys[i] = key
+        }
+
+        kv.removeValuesForKeys(keys)
+
+        var out: String = kv.getString("key")
+        for (i in 0..10) {
+            var key = "key-" + i.toString()
+            var value = "string-" + i.toString()
+            out = kv.getString(key)
+            @Assert(out == value, false)
+        }
+
+        for (i in 10..10) {
+            var key = "key-" + i.toString()
+            var value = "string-" + i.toString()
+            out = kv.getString(key)
+            @Assert(out == value, true)
+        }
+    }
 }

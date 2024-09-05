@@ -1,4 +1,4 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
@@ -6,19 +6,10 @@ import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
 import std.format.*
-
 import std.core.*
 
-main(): Int64 {
-    var ret = 0
-    
-    let actualSize_test = ActualSize_test()
-    actualSize_test.actualSize_test00()
-    return ret
-}
-
 @Test
-public class ActualSize_test{
+public class ActualSize_test {
     @TestCase
     public func actualSize_test00(): Unit {
         MMKV.initializeMMKV("rootdiractualSize")

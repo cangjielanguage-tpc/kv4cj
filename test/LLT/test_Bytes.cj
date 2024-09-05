@@ -1,19 +1,9 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
 import std.unittest.*
 import std.unittest.testmacro.*
-
-main(): Int64 {
-    var ret  = 0
-    var testBytes = TestBytes()
-    testBytes.testBytes1()
-    testBytes.testBytes2()
-    testBytes.testBytes3()
-    testBytes.testBytes4()
-    return ret
-}
 
 @Test
 public class TestBytes{
