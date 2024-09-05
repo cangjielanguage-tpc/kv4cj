@@ -1,4 +1,4 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
@@ -6,41 +6,31 @@ import std.unittest.*
 import std.unittest.testmacro.*
 import std.fs.*
 
-@TestCase
-func test_trim01(): Unit {
-    var kv: MMKV = MMKV.mmkvWithID("test_trim")
-    var ret = kv.set("NonEmptyKey", "Hello, world!")
-    // if (ret == false) {
-    //     return -1
-    // }
-    @Assert(ret,true)
+@Test
+public class TrimTest {
+    @TestCase
+    func test_trim01(): Unit {
+        MMKV.initializeMMKV("rootdir")
+        var kv: MMKV = MMKV.mmkvWithID("test_trim")
+        var ret = kv.set("NonEmptyKey", "Hello, world!")
 
-    var value: Array<Byte> = Array<Byte>(MMKV.pageSize(), item: 0)
-    ret = kv.set("largeKV", value)
-    // if (ret == false) {
-    //     return -1
-    // }
-    @Assert(ret,true)
-    var fileInfo = FileInfo("rootdir/test_trim")
-    var beforeSize = fileInfo.length
-    println("Before trim size is ${beforeSize}")
+        @Assert(ret,true)
 
-    kv.removeValueForKey("largeKV")
-    kv.trim()
+        var value: Array<Byte> = Array<Byte>(MMKV.pageSize(), item: 0)
+        ret = kv.set("largeKV", value)
 
-    fileInfo = FileInfo("rootdir/test_trim")
-    var afterSize = fileInfo.length
-    println("After trim size is ${afterSize}")
+        @Assert(ret,true)
+        var fileInfo = FileInfo("rootdir/test_trim")
+        var beforeSize = fileInfo.length
+        println("Before trim size is ${beforeSize}")
 
-    // if (afterSize > beforeSize) {
-    //     return -1
-    // }
+        kv.removeValueForKey("largeKV")
+        kv.trim()
 
-    @Assert(afterSize > beforeSize,false)
+        fileInfo = FileInfo("rootdir/test_trim")
+        var afterSize = fileInfo.length
+        println("After trim size is ${afterSize}")
 
-}
-
-main() {
-    MMKV.initializeMMKV("rootdir")
-    test_trim01()
+        @Assert(afterSize > beforeSize,false)
+    }
 }

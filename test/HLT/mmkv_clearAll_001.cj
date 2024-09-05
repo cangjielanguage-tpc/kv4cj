@@ -1,6 +1,8 @@
-//3rd_party_lib:kv4cj/build/kv4cj
+//3rd_party_lib:kv4cj/target/release/kv4cj
 
 import kv4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
 
 @Test
 public class mmkv_clearAll_001 {

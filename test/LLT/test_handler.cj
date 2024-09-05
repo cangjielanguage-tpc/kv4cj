@@ -1,66 +1,56 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
 
 import kv4cj.*
 import std.fs.*
 import std.unittest.*
 import std.unittest.testmacro.*
-@TestCase
-func test_handler01(): Int64 {
-    var callbackHandler: MMKVHandler = MMKVHandler()
-    callbackHandler.mmkvLog = { level, file, line, function, message =>
-        let levelDesc: String
-        if (level == MMKVLogDebug) {
-            levelDesc = "D"
-        } else if (level == MMKVLogInfo) {
-            levelDesc = "I"
-        } else if (level == MMKVLogWarning) {
-            levelDesc = "W"
-        } else if (level == MMKVLogError) {
-            levelDesc = "E"
-        } else {
-            levelDesc = "N"
+
+@Test
+public class HandlerTest {
+    @TestCase
+    func test_handler01() {
+        var callbackHandler: MMKVHandler = MMKVHandler()
+        callbackHandler.mmkvLog = {
+            level, file, line, function, message =>
+            let levelDesc: String
+            if (level == MMKVLogDebug) {
+                levelDesc = "D"
+            } else if (level == MMKVLogInfo) {
+                levelDesc = "I"
+            } else if (level == MMKVLogWarning) {
+                levelDesc = "W"
+            } else if (level == MMKVLogError) {
+                levelDesc = "E"
+            } else {
+                levelDesc = "N"
+            }
+            println("Redirect logging [${levelDesc}] <${file}:${line}:${function}> ${message}")
         }
-        println("Redirect logging [${levelDesc}] <${file}:${line}:${function}> ${message}")
-    }
 
-    callbackHandler.onMMKVCRCCheckFail = { mmapID =>
-        return OnErrorRecover
-    }
+        callbackHandler.onMMKVCRCCheckFail = {
+            mmapID => return OnErrorRecover
+        }
 
-    callbackHandler.onMMKVFileLengthError = { mmapID =>
-        return OnErrorRecover
-    }
+        callbackHandler.onMMKVFileLengthError = {
+            mmapID => return OnErrorRecover
+        }
 
-    callbackHandler.onMMKVContentChange = { mmapID =>
-        println("MMKV other process has changed content of :  ${mmapID}")
-    }
+        callbackHandler.onMMKVContentChange = {
+            mmapID => println("MMKV other process has changed content of :  ${mmapID}")
+        }
 
-    MMKV.registerHandler(callbackHandler)
-    MMKV.initializeMMKV("rootdir")
-    var kv: MMKV = MMKV.mmkvWithID("test_handler")
-    var ret = kv.set("registerHandler", "Hello, world!")
-    if (ret == false) {
-        return -1
-    }
+        MMKV.registerHandler(callbackHandler)
+        MMKV.initializeMMKV("rootdir")
+        var kv: MMKV = MMKV.mmkvWithID("test_handler")
+        var ret = kv.set("registerHandler", "Hello, world!")
 
-    MMKV.unregiserHandler()
-    kv.clearMemoryCache()
-    kv = MMKV.mmkvWithID("test_handler")
-    ret = kv.set("unregiserHandler", "Hello, world!")
-    if (ret == false) {
-        return -1
-    }
+        @Assert(ret,true)
 
-    return 0
-}
-
-main(): Unit {
-    var ret = 0
-    ret = test_handler01()
-    var temp: Bool = true
-    if (ret == -1) {
-        temp = false
+        MMKV.unregiserHandler()
+        kv.clearMemoryCache()
+        kv = MMKV.mmkvWithID("test_handler")
+        ret = kv.set("unregiserHandler", "Hello, world!")
+        @Assert(ret,true)
     }
-    @Assert(temp, true)
 }
