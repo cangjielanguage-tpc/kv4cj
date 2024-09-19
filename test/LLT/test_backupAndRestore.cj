@@ -33,6 +33,17 @@ public class BackupAndRestore_test {
     }
 
     @TestCase
+    public func test_backupAllToDirectory01(): Unit {
+        test_backupOneToDirectory01()
+        var count = MMKV.backupAllToDirectory(backupDir)
+        var temp: Bool = true
+        if (count != 3 && count != 2) {
+            temp = false
+        }
+        @Assert(temp,true)
+    }
+
+    @TestCase
     public func test_restoreAllFromDirectory01(): Unit {
         test_restoreOneFromDirectory01()
         var count = MMKV.restoreAllFromDirectory(backupDir)
@@ -42,40 +53,6 @@ public class BackupAndRestore_test {
             temp = false
         }
         @Assert(temp,true)
-        // var kv: MMKV = MMKV.mmkvWithID("test/Encrypt", rootDir)
-        // println(kv.getInt32("set1"))
-
-        // kv = MMKV.mmkvWithID("test1", rootDir)
-        // println(kv.getInt32("set1"))
-
-        // kv = MMKV.mmkvWithID("test2", rootDir)
-        // println(kv.getInt32("set1"))
-    }
-
-    public func test_restoreOneFromDirectory01(): Unit {
-        var mmkvID = "test/Encrypt"
-        MMKV.restoreOneFromDirectory(mmkvID, backupDir)
-        var kv: MMKV = MMKV.mmkvWithID(mmkvID)
-        println(kv.getInt32("set1"))
-    }
-
-    @TestCase
-    public func test_backupAllToDirectory01(): Unit {
-        test_backupOneToDirectory01()
-        var count = MMKV.backupAllToDirectory(backupDir)
-        var temp: Bool = true
-        if (count != 3 && count != 2) {
-            temp = false
-        }
-        @Assert(temp,true)
-        // var kv: MMKV = MMKV.mmkvWithID("test/Encrypt", backupDir)
-        // println(kv.getInt32("set1"))
-
-        // kv = MMKV.mmkvWithID("test1", backupDir)
-        // println(kv.getInt32("set1"))
-
-        // kv = MMKV.mmkvWithID("test2", backupDir)
-        // println(kv.getInt32("set1"))
     }
 
     public func test_backupOneToDirectory01(): Unit {
@@ -84,4 +61,12 @@ public class BackupAndRestore_test {
         var kv: MMKV = MMKV.mmkvWithID(mmkvID, backupDir)
         println(kv.getInt32("set1"))
     }
+
+    public func test_restoreOneFromDirectory01(): Unit {
+        var mmkvID = "test/Encrypt"
+        MMKV.restoreOneFromDirectory(mmkvID, backupDir)
+        var kv: MMKV = MMKV.mmkvWithID(mmkvID)
+        println(kv.getInt32("set1"))
+    }
+    
 }

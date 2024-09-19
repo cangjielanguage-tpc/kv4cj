@@ -530,7 +530,7 @@ public class MMKV {
             var len: Int64 = Int64(arr.len)
             var ptrArrData = CPointer<Byte>(arr.data)
 
-            array = Array<Byte>(len, item: 0)
+            array = Array<Byte>(len, repeat: 0)
             for (i in 0..len) {
                 array[i] = unsafe { ptrArrData.read(i) }
             }

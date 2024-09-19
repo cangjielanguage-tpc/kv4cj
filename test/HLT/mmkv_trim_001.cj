@@ -14,7 +14,7 @@ public class mmkv_trim_001 {
     public func mmkv_trim_001():Unit{
         println("---------------------------------mmkv_trim_001------------------------------")
 
-        var value: Array<Byte> = Array<Byte>(MMKV.pageSize(), item: 0)
+        var value: Array<Byte> = Array<Byte>(MMKV.pageSize(), repeat: 0)
         mmkv.set("a1",value)
         println("MMKV.pageSize():${MMKV.pageSize()}")
         var fileInfo = FileInfo("mmkv_trim_001/mmkv.default")
@@ -33,7 +33,7 @@ public class mmkv_trim_001 {
         println("---------------------------------mmkv_trim_002------------------------------")
         var mmkv2 = MMKV.mmkvWithID("aaa")
 
-        var value: Array<Byte> = Array<Byte>(500, item: 0)
+        var value: Array<Byte> = Array<Byte>(500, repeat: 0)
         mmkv2.set("a2",value)
 
         var fileInfo = FileInfo("mmkv_trim_001/aaa")
