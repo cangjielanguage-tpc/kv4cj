@@ -48,7 +48,7 @@ public class RemoveValueForKeyTest {
             @Assert(ret, true)
         }
 
-        var keys = Array<String>(10, item: "")
+        var keys = Array<String>(10, repeat: "")
         for (i in 0..10) {
             var key = "key-" + i.toString()
             keys[i] = key

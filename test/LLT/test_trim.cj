@@ -16,7 +16,7 @@ public class TrimTest {
 
         @Assert(ret,true)
 
-        var value: Array<Byte> = Array<Byte>(MMKV.pageSize(), item: 0)
+        var value: Array<Byte> = Array<Byte>(MMKV.pageSize(), repeat: 0)
         ret = kv.set("largeKV", value)
 
         @Assert(ret,true)
