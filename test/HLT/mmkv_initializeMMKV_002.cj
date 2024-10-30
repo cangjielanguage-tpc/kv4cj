@@ -1,17 +1,17 @@
 //3rd_party_lib:kv4cj/target/release/kv4cj
 
 import kv4cj.*
-import std.fs.*
-import std.os.*
-import std.os.posix.*
+import std.fs
+import std.process.*
+import std.posix.*
 
 @Test
 public class mmkv_initializeMMKV_002{
     var strOS = ""
     init (){
         strOS = "Linux"
-        if (envVars().contains("OS")) {
-            if (envVars()["OS"] == "Windows_NT"){
+        if (Process.current.environment.contains("OS")) {
+            if (Process.current.environment["OS"] == "Windows_NT"){
                 strOS = "Windows_NT"
             }
         }
@@ -21,11 +21,11 @@ public class mmkv_initializeMMKV_002{
     public func mmkv_initializeMMKV_logLevel_001():Unit{
         println("---------------------------------mmkv_initializeMMKV_logLevel_001------------------------------")
 
-        println("Directory.exists(mmkv_initializeMMKV_logLevel_001_1): ${Directory.exists("mmkv_initializeMMKV_logLevel_001_1")}")
-        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_001_1"),false)
+        println("fs.exists(mmkv_initializeMMKV_logLevel_001_1): ${fs.exists("mmkv_initializeMMKV_logLevel_001_1")}")
+        @Assert(fs.exists("mmkv_initializeMMKV_logLevel_001_1"),false)
         MMKV.initializeMMKV("mmkv_initializeMMKV_logLevel_001_1",MMKVLogInfo)
-        println("Directory.exists(mmkv_initializeMMKV_logLevel_001_1): ${Directory.exists("mmkv_initializeMMKV_logLevel_001_1")}")
-        @Assert(Directory.exists("mmkv_initializeMMKV_logLevel_001_1"),true)
+        println("fs.exists(mmkv_initializeMMKV_logLevel_001_1): ${fs.exists("mmkv_initializeMMKV_logLevel_001_1")}")
+        @Assert(fs.exists("mmkv_initializeMMKV_logLevel_001_1"),true)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_002():Unit{
@@ -42,13 +42,13 @@ public class mmkv_initializeMMKV_002{
             root = getcwd() + "/mmkv_test"
         }
         MMKV.initializeMMKV(root)
-        Directory.delete(root)
+        fs.removeIfExists(root)
 
-        println("Directory.exists(${root}): ${Directory.exists(root)}")
-        @Assert(Directory.exists(root),false)
+        println("fs.exists(${root}): ${fs.exists(root)}")
+        @Assert(fs.exists(root),false)
         MMKV.initializeMMKV(root,MMKVLogInfo)
-        println("Directory.exists(${root}): ${Directory.exists(root)}")
-        @Assert(Directory.exists(root),true)
+        println("fs.exists(${root}): ${fs.exists(root)}")
+        @Assert(fs.exists(root),true)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_004():Unit{
@@ -60,16 +60,16 @@ public class mmkv_initializeMMKV_002{
             root = getcwd() + "/mmkv_test"
         }
         MMKV.initializeMMKV(root)
-        Directory.delete(root)
+        fs.removeIfExists(root)
 
-        println("Directory.exists(${root}): ${Directory.exists(root)}")
-        @Assert(Directory.exists(root),false)
+        println("fs.exists(${root}): ${fs.exists(root)}")
+        @Assert(fs.exists(root),false)
         MMKV.initializeMMKV(root,MMKVLogInfo)
-        println("Directory.exists(${root}): ${Directory.exists(root)}")
-        @Assert(Directory.exists(root),true)
+        println("fs.exists(${root}): ${fs.exists(root)}")
+        @Assert(fs.exists(root),true)
         MMKV.initializeMMKV(root,MMKVLogInfo)
-        println("Directory.exists(${root}): ${Directory.exists(root)}")
-        @Assert(Directory.exists(root),true)
+        println("fs.exists(${root}): ${fs.exists(root)}")
+        @Assert(fs.exists(root),true)
     }
     @TestCase
     public func mmkv_initializeMMKV_logLevel_005():Unit{

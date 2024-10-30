@@ -23,7 +23,7 @@ main(): Int64 {
         return -1
     }
 
-    File.delete("rootdir/test_isFileValid.crc")
+    remove("rootdir/test_isFileValid.crc")
     if (MMKV.isFileValid("test_isFileValid")) {
         return -1
     }

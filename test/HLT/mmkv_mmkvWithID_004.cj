@@ -1,7 +1,7 @@
 //3rd_party_lib:kv4cj/target/release/kv4cj
 
 import kv4cj.*
-import std.fs.*
+import std.fs
 
 @Test
 public class mmkv_mmkvWithID_004{
@@ -10,14 +10,14 @@ public class mmkv_mmkvWithID_004{
         println("---------------------------------mmkv_mmkvWithID_mmapCrypt_001------------------------------")
         MMKV.initializeMMKV("mmkvWithID_mmapCrypt_001")
         MMKV.mmkvWithID("mmapCrypt_001", 1, "12345678901234567")
-        @Assert(File.exists("./mmkvWithID_mmapCrypt_001/mmapCrypt_001"),true)
+        @Assert(fs.exists("./mmkvWithID_mmapCrypt_001/mmapCrypt_001"),true)
     }
     @TestCase
     public func mmkv_mmkvWithID_mmapCrypt_002():Unit{
         println("---------------------------------mmkv_mmkvWithID_mmapCrypt_002------------------------------")
         MMKV.initializeMMKV("mmkvWithID_mmapRoot_002")
         MMKV.mmkvWithID("mmapCrypt_002", 2, "")
-        @Assert(File.exists("./mmkvWithID_mmapRoot_002/mmapCrypt_002"),true)
+        @Assert(fs.exists("./mmkvWithID_mmapRoot_002/mmapCrypt_002"),true)
     }
     @TestCase
     public func mmkv_mmkvWithID_mmapCrypt_003():Unit{

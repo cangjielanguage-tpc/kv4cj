@@ -21,14 +21,14 @@ public class TrimTest {
 
         @Assert(ret,true)
         var fileInfo = FileInfo("rootdir/test_trim")
-        var beforeSize = fileInfo.length
+        var beforeSize = fileInfo.size
         println("Before trim size is ${beforeSize}")
 
         kv.removeValueForKey("largeKV")
         kv.trim()
 
         fileInfo = FileInfo("rootdir/test_trim")
-        var afterSize = fileInfo.length
+        var afterSize = fileInfo.size
         println("After trim size is ${afterSize}")
 
         @Assert(afterSize > beforeSize,false)
