@@ -23,13 +23,13 @@ public class mmkv_mmkvWithID_003{
         println("---------------------------------mmkv_mmkvWithID_mmapRoot_002------------------------------")
         MMKV.initializeMMKV("mmkvWithID_mmapRoot_002")
         MMKV.mmkvWithID("bbb","")
-        @Assert(File.exists("/bbb"),true)
+        @Assert(exists("/bbb"),true)
     }
     @TestCase
     public func mmkv_mmkvWithID_mmapRoot_003():Unit{
         println("---------------------------------mmkv_mmkvWithID_mmapRoot_003------------------------------")
         MMKV.initializeMMKV("mmkvWithID_mmapRoot")
         MMKV.mmkvWithID("mmkvWithID_mmapRoot_003","aaa")
-        @Assert(File.exists("./aaa/mmkvWithID_mmapRoot_003"),true)
+        @Assert(exists("./aaa/mmkvWithID_mmapRoot_003"),true)
     }
 }

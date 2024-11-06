@@ -1,16 +1,16 @@
 //3rd_party_lib:kv4cj/target/release/kv4cj
 
 import kv4cj.*
-import std.fs.*
-import std.os.*
+import std.fs
+import std.process.*
 
 @Test
 public class mmkv_mmkvWithID_001{
     var strOS = ""
     init (){
         strOS = "Linux"
-        if (envVars().contains("OS")) {
-            if (envVars()["OS"] == "Windows_NT"){
+        if (Process.current.environment.contains("OS")) {
+            if (Process.current.environment["OS"] == "Windows_NT"){
                 strOS = "Windows_NT"
             }
         }
@@ -47,7 +47,7 @@ public class mmkv_mmkvWithID_001{
         if (strOS != "Windows_NT") {
             MMKV.initializeMMKV("mmkv_mmkvWithID_mmapID_002")
             MMKV.mmkvWithID("!@#￥%……&")
-            @Assert(File.exists("./mmkv_mmkvWithID_mmapID_002/!@#￥%……&"),true)
+            @Assert(fs.exists("./mmkv_mmkvWithID_mmapID_002/!@#￥%……&"),true)
         }
     }
     @TestCase
@@ -55,21 +55,21 @@ public class mmkv_mmkvWithID_001{
         println("---------------------------------mmkv_mmkvWithID_mmapID_003------------------------------")
         MMKV.initializeMMKV("mmkv_mmkvWithID_mmapID_003")
         MMKV.mmkvWithID("1234567890123456789012345678901")
-        @Assert(File.exists("./mmkv_mmkvWithID_mmapID_003/1234567890123456789012345678901"),true)
+        @Assert(fs.exists("./mmkv_mmkvWithID_mmapID_003/1234567890123456789012345678901"),true)
     }
     @TestCase
     public func mmkv_mmkvWithID_mmapID_004():Unit{
         println("---------------------------------mmkv_mmkvWithID_mmapID_004------------------------------")
         MMKV.initializeMMKV("mmkv_mmkvWithID_mmapID_004")
         MMKV.mmkvWithID("mmkv_mmkvWithID_mmapID_004")
-        @Assert(File.exists("./mmkv_mmkvWithID_mmapID_004/mmkv_mmkvWithID_mmapID_004"),true)
+        @Assert(fs.exists("./mmkv_mmkvWithID_mmapID_004/mmkv_mmkvWithID_mmapID_004"),true)
     }
     @TestCase
     public func mmkv_mmkvWithID_mmapID_005():Unit{
         println("---------------------------------mmkv_mmkvWithID_mmapID_005------------------------------")
         MMKV.initializeMMKV("mmkv_mmkvWithID_mmapID_005")
         MMKV.mmkvWithID("mmkv_mmkvWithID_mmapID_005")
-        @Assert(File.exists("./mmkv_mmkvWithID_mmapID_005/mmkv_mmkvWithID_mmapID_005"),true)
+        @Assert(fs.exists("./mmkv_mmkvWithID_mmapID_005/mmkv_mmkvWithID_mmapID_005"),true)
         MMKV.mmkvWithID("mmkv_mmkvWithID_mmapID_005")
     }
 }

@@ -18,14 +18,14 @@ public class mmkv_trim_001 {
         mmkv.set("a1",value)
         println("MMKV.pageSize():${MMKV.pageSize()}")
         var fileInfo = FileInfo("mmkv_trim_001/mmkv.default")
-        var beforeSize = fileInfo.length
+        var beforeSize = fileInfo.size
         println("Before trim size is ${beforeSize}")
 
         // mmkv.removeValueForKey("a1")
         mmkv.trim()
 
         fileInfo = FileInfo("mmkv_trim_001/mmkv.default")
-        var afterSize = fileInfo.length
+        var afterSize = fileInfo.size
         println("After trim size is ${afterSize}")
     }
     @TestCase
@@ -37,14 +37,14 @@ public class mmkv_trim_001 {
         mmkv2.set("a2",value)
 
         var fileInfo = FileInfo("mmkv_trim_001/aaa")
-        var beforeSize = fileInfo.length
+        var beforeSize = fileInfo.size
         println("Before trim size is ${beforeSize}")
 
         // mmkv.removeValueForKey("a1")
         // mmkv2.trim()
 
         fileInfo = FileInfo("mmkv_trim_001/aaa")
-        var afterSize = fileInfo.length
+        var afterSize = fileInfo.size
         println("After trim size is ${afterSize}")
     }
 }
