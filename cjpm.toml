@@ -5,7 +5,7 @@
   mymmkv = {path = "./lib/"}
 
 [package]
-  cjc-version = "0.54.3"
+  cjc-version = "0.53.13"
   compile-option = "-O2"
   description = "nothing here"
   link-option = ""
@@ -13,7 +13,7 @@
   output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
-  version = "0.0.1"
+  version = "1.0.0"
   package-configuration = {}
 
 [target]
