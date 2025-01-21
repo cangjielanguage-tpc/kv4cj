@@ -3,7 +3,6 @@
 
 import kv4cj.*
 import std.collection.*
-import std.format.*
 import std.core.*
 
 public func allKeys_test00(kv:MMKV): Bool {
@@ -12,10 +11,10 @@ public func allKeys_test00(kv:MMKV): Bool {
     kv.set("set2", Int32(-444))
     kv.set("set3", UInt64(8989898))
     var set: HashSet<String> = HashSet<String>()
-    set.put("set0")
-    set.put("set1")
-    set.put("set2")
-    set.put("set3")
+    set.add("set0")
+    set.add("set1")
+    set.add("set2")
+    set.add("set3")
     var allKeys_kv: HashSet<String> = kv.allKeys()
 
     if (allKeys_kv != set) {

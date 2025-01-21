@@ -5,7 +5,6 @@ import kv4cj.*
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
-import std.format.*
 import std.core.*
 
 @Test
@@ -59,14 +58,14 @@ public class getValueSizeTest {
     @TestCase[kv in [ MMKV.mmkvWithID("test") ]]
     public func getValueSize_test03(kv: MMKV): Unit {
         var set: HashSet<String> = HashSet<String>()
-        set.put("C1")
-        set.put("a1")
-        set.put("n1")
-        set.put("g")
-        set.put("J")
-        set.put("i1")
-        set.put("e")
-        set.put("123e")
+        set.add("C1")
+        set.add("a1")
+        set.add("n1")
+        set.add("g")
+        set.add("J")
+        set.add("i1")
+        set.add("e")
+        set.add("123e")
         var ret = kv.set("set3", set)
 
         var length: UInt64 = kv.getValueSize("set3", true)

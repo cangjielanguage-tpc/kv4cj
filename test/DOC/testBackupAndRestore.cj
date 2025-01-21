@@ -3,7 +3,6 @@
 
 import kv4cj.*
 import std.collection.*
-import std.format.*
 import std.core.*
 
 func setValue(mmkvID: String): Unit {

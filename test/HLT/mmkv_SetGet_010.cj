@@ -28,7 +28,7 @@ public class mmkv_SetGet_010{
         println("---------------------------------mmkv_set_StringHashSet_002------------------------------")
         var hashSet : HashSet<String> = HashSet<String>(["aaa","bbb","ccc"])
         for (i in 0..100){
-            hashSet.put("aaa ${i}")
+            hashSet.add("aaa ${i}")
         }
         println("set: ${mmkv.set("mmkv_set_StringHashSet_002",hashSet)}")
         println("getStringSet: ${mmkv.getStringSet("mmkv_set_StringHashSet_002")}")

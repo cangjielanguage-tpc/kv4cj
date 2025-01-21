@@ -5,7 +5,6 @@ import kv4cj.*
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
-import std.format.*
 import std.core.*
 
 @Test
@@ -19,13 +18,13 @@ public class CountTest {
         kv.set("set2", Int32(-444))
         kv.set("set3", UInt64(8989898))
         var set: HashSet<String> = HashSet<String>()
-        set.put("C")
-        set.put("a")
-        set.put("n")
-        set.put("g")
-        set.put("J")
-        set.put("i")
-        set.put("e")
+        set.add("C")
+        set.add("a")
+        set.add("n")
+        set.add("g")
+        set.add("J")
+        set.add("i")
+        set.add("e")
         kv.set("set4", set)
         var count_kv: UInt64 = kv.count()
         @Assert(count_kv, 5)
