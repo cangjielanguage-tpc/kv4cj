@@ -2,9 +2,9 @@
 <h1>kv4cj</h1>
 </div>
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v1.0.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.56.4-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.58.3-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-93.3%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -68,7 +68,6 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 │  │  └─ MMKVPredef.h
 │  ├─ native-mmkv.cpp
 │  └─ native-mmkv.h
-├─ README.md
 ├─ src
 │  └─ mmkv
 │     ├─ mmkv.cj
@@ -78,6 +77,11 @@ MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 
 └─ test
    ├─ HLT
    └─ LLT
+├─ CHANGELOG.md
+├─ cjpm.toml
+├─ LICENSE
+├─ README.md
+├─ README.OpenSource
 ```
 
 - `doc`  文档目录，用于存放设计、API接口等文档

@@ -15,13 +15,13 @@ public class StringSetTest {
     @TestCase[kv in [ MMKV.mmkvWithID("test") ]]
     func testStringSet1(kv: MMKV): Unit {
         var set: HashSet<String> = HashSet<String>()
-        set.put("C")
-        set.put("a")
-        set.put("n")
-        set.put("g")
-        set.put("J")
-        set.put("i")
-        set.put("e")
+        set.add("C")
+        set.add("a")
+        set.add("n")
+        set.add("g")
+        set.add("J")
+        set.add("i")
+        set.add("e")
         var ret = kv.set("set1", set)
 
         @Assert(ret,true)
@@ -42,13 +42,13 @@ public class StringSetTest {
     @TestCase[kv in [ MMKV.mmkvWithID("test") ]]
     func testStringSet3(kv: MMKV): Unit {
         var set: HashSet<String> = HashSet<String>()
-        set.put("C")
-        set.put("a")
-        set.put("n")
-        set.put("g")
-        set.put("J")
-        set.put("i")
-        set.put("e")
+        set.add("C")
+        set.add("a")
+        set.add("n")
+        set.add("g")
+        set.add("J")
+        set.add("i")
+        set.add("e")
         var ret = kv.set("", set)
         @Assert(ret,false)
 

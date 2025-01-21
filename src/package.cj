@@ -5,5 +5,4 @@
 package kv4cj
 
 internal import std.core.*
-internal import std.format.*
 internal import std.collection.*

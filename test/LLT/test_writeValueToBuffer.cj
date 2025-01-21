@@ -5,7 +5,6 @@ import kv4cj.*
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
-import std.format.*
 import std.core.*
 
 @Test

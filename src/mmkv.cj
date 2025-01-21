@@ -560,7 +560,7 @@ public class MMKV {
             var ptr = unsafe { CPointer<CPointer<UIntNative>>(pDataList) + 1 }
             for (i in 0..size) {
                 var pcstr = unsafe { CPointer<UInt8>(ptr.read(i)) }
-                set.put(CString(pcstr).toString())
+                set.add(CString(pcstr).toString())
                 unsafe { free(CPointer<Unit>(pcstr)) }
             }
 
@@ -960,7 +960,7 @@ public class MMKV {
             var ptr = unsafe { CPointer<CPointer<UIntNative>>(pDataList) + 1 }
             for (i in 0..len) {
                 var pcstr = unsafe { CPointer<UInt8>(ptr.read(i)) }
-                set.put(CString(pcstr).toString())
+                set.add(CString(pcstr).toString())
                 unsafe { free(CPointer<Unit>(pcstr)) }
             }
 
