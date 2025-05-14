@@ -1,11 +1,15 @@
 [dependencies]
 
+[target.x86_64-unknown-linux-gnu]
+  [target.x86_64-unknown-linux-gnu.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}"]
+
 [ffi.c]
   core = {path = "./lib/"}
   mymmkv = {path = "./lib/"}
 
 [package]
-  cjc-version = "0.58.3"
+  cjc-version = "0.60.5"
   compile-option = "-O2"
   description = "nothing here"
   link-option = ""
@@ -13,7 +17,7 @@
   output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
-  version = "1.0.1"
+  version = "1.0.2"
   package-configuration = {}
 
 [target.aarch64-linux-ohos]
