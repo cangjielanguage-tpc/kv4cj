@@ -1,0 +1,14 @@
+{
+  "name": "@cangjie-tpc/mmkv4cj",
+  "version": "1.0.0",
+  "description": "",
+  "main": "Index.ets",
+  "author": "cangjie-tpc",
+  "types": "module",
+  "license": "BSD 3-Clause",
+  "repository": "https://gitcode.com/Cangjie-TPC/kv4cj",
+  "homepage": "https://gitcode.com/Cangjie-TPC/kv4cj",
+  "dependencies": {
+//    "libmmkv4cj.so": "file:./src/main/cpp/libmmkv4cj"
+  }
+}

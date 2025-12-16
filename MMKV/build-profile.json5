@@ -1,0 +1,25 @@
+{
+  "apiType": "stageMode",
+  "buildOption": {
+    "externalNativeOptions": {
+      "path": "./src/main/cpp/CMakeLists.txt",
+      "arguments": "-DOHOS_STL=c++_static",
+      "cppFlags": "-DMMKV_STL_SHARED=0 -funwind-tables -fasynchronous-unwind-tables -O2",
+      "abiFilters": ["arm64-v8a", "x86_64"],
+    },
+    "cangjieOptions": {
+      "path": "./cjpm.toml",
+      "abiFilters": ["arm64-v8a", "x86_64"]
+    }
+  },
+  "buildOptionSet": [
+  ],
+  "targets": [
+    {
+      "name": "default"
+    },
+    {
+      "name": "ohosTest"
+    }
+  ]
+}

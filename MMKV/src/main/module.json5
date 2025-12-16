@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "MMKV",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}
