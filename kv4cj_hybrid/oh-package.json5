@@ -1,0 +1,11 @@
+{
+  "name": "kv4cj_hybrid",
+  "version": "1.0.0",
+  "description": "Tencent MMKV for HarmonyOS — ArkTS bindings over Cangjie→C FFI (wraps upstream MMKV v2.4.0)",
+  "main": "Index.ets",
+  "author": "Piao GuanYu",
+  "license": "BSD-3-Clause",
+  "dependencies": {
+    "libark_interop_loader.so": "file:./src/main/cangjie/loader",
+  }
+}

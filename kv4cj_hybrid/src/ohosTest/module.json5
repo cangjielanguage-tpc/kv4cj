@@ -1,0 +1,12 @@
+{
+  "module": {
+    "name": "kv4cj_hybrid_test",
+    "type": "feature",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false
+  }
+}
