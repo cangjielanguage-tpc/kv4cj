@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "kv4cj_hybrid",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}

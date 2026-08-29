@@ -1,309 +1,202 @@
 <div align="center">
-<h1>kv4cj</h1>
+
+<h1>kv4cj_hybrid</h1>
+
 </div>
+
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v1.0.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-93.3%25-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-None-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
-## 介绍
+---
 
-MMKV 是一个基于 mmap 的高性能 key-value 存储库，主要用于解决 SharedPreferences 存储性能和容量受限的问题
+## 简介
 
-### 特性
+MMKV 是一个基于 mmap 的高性能 key-value 存储库，旨在解决 SharedPreferences 存储性能和容量受限的问题。本项目采用 **ArkTS → Cangjie → C/C++** 三层封装：Cangjie 层承载引用计数、生命周期管理、过期、加密等主逻辑，对外仅暴露类型安全的 ArkTS API。
 
-- 🚀 特性1
+- **更优的 C/C++ 跨语言互操作**：Cangjie 原生提供与 C 的 FFI 互操作（`foreign func`、`CPointer`、`CString` 等一等公民类型），能直接、安全地操作 C ABI 指针与内存，而无需 ArkTS 侧借助 NAPI 胶水层手动管理句柄与内存生命周期。桥接层通过 `@Interop` 的 `JSModule` 与 ArkTS 运行时对接，边界清晰、类型转换集中可控，避免了跨语言指针裸露和悬垂引用风险。
 
-  提供MMKV初始化接口
-- 🚀 特性2
+- **更好的运行时性能**：Cangjie 编译为原生机器码（而非 ArkTS 的解释/VM 路径），引用计数查表、编解码、过期判定等热路径在原生层执行，省去 ArkTS↔C 反复跨界调用的开销。ArkTS 侧只承担薄薄的对外门面，主逻辑下沉到原生层，读写路径更短、更确定。
 
-  加密key-value
-- 💪 特性3
+## 特性
 
-  存取key-value值
-- 🛠️ 特性4
+- **高性能**：底层基于 mmap，写入直达内存、由操作系统异步回写磁盘；读取零拷贝、零反序列化
+- **类型安全**：完整覆盖 Bool / Int32 / UInt32 / Int64 / UInt64 / Float / Double / String / Bytes 九种值类型，编译期类型检查
+- **进程级生命周期**：Cangjie 层管理引用计数，同一 mmapId 多次获取返回同一实例，最后一个 `close` 才真正释放
+- **加密支持**：AES-128/AES-256 加密，支持运行时 `rekey` 切换密钥、`checkResetCryptKey` 跨进程密钥同步
+- **过期机制**：每个 key 可单独设置过期秒数，自动淘汰；懒加载，过期读取返回默认值
+- **多进程安全**：基于文件锁的多进程共享，支持跨进程读写同一存储
+- **备份恢复**：单实例或全量备份 / 恢复，便于数据迁移
+- **零裸指针暴露**：ArkTS 侧永远不接触 C/Cangjie 的指针、句柄、C 字符串
 
-  获取内存相关信息
-- 🌍 特性5
+## 快速开始
 
-  清理删除关闭
-- 💡  特性6
+### 1. 添加依赖
 
-  上锁解锁
-- 🚀 特性1
+在应用模块的 `oh-package.json5` 中声明对 HAR 的依赖：
 
-  获取mmkv根路径
-- 🚀 特性2
-
-  备份和恢复mmkv实例
-- 💪 特性3
-
-  内容更改和故障处理
-- 🛠️ 特性4
-
-  log打印处理
-- 🌍 特性5
-
-  检测MMKV文件是否有效
-
-## 软件架构
-
-### 源码目录
-
-```shell
-.
-├─ doc
-│  ├─ assets
-│  ├─ cjcov
-│  └─ feature_api.md
-├─ mmkv_cpp
-│  ├─ include
-│  │  ├─ MemoryFile.h
-│  │  ├─ MMBuffer.h
-│  │  ├─ MMKV.h
-│  │  ├─ MMKVLog.h
-│  │  └─ MMKVPredef.h
-│  ├─ native-mmkv.cpp
-│  └─ native-mmkv.h
-├─ src
-│  └─ mmkv
-│     ├─ mmkv.cj
-│     ├─ MMKVHandler.cj
-│     ├─ native.cj
-│     └─ util.cj
-└─ test
-   ├─ HLT
-   └─ LLT
-├─ CHANGELOG.md
-├─ cjpm.toml
-├─ LICENSE
-├─ README.md
-├─ README.OpenSource
-```
-
-- `doc`  文档目录，用于存放设计、API接口等文档
-- `mmkv_cpp` `native`接口封装
-- `src`  源码目录
-- `test` 测试目录
-
-### 接口说明
-
-主要类和函数接口说明详见 [API](./doc/feature_api.md)
-
-## 使用说明
-
-### 编译构建
-
-前提：参考 https://github.com/Tencent/MMKV/archive/refs/tags/v1.2.15.tar.gz 官网安装 `MMKV`，版本为 `V1.2.15`。
-
-#### MMKV编译
-
-1. linux 编译
-
-   进入MMKV/Core目录，执行下面语句
-
-   ```shell
-   var=`awk '/add_library.*/{print NR}' CMakeLists.txt` && sed -i ''"$var"',/STATIC/{s/STATIC/SHARED/}' CMakeLists.txt
-   cmake -DCMAKE_BUILD_TYPE=Release
-   make
-   ```
-
-2. winows 编译
-
-   下载msys2和mingw64
-
-   msys2：https://github.com/msys2/msys2-installer/releases/download/2023-03-18/msys2-x86_64-20230318.exe
-
-   mingw64：https://github.com/niXman/mingw-builds-binaries/releases/download/8.5.0-rt_v10-rev0/x86_64-8.5.0-release-posix-seh-rt_v10-rev0.7z
-
-   将mingw64解压到msys2的根目录
-
-   下载cmake：https://github.com/Kitware/CMake/releases/download/v3.26.3/cmake-3.26.3-windows-x86_64.zip
-
-   将cmake解压到D盘
-
-   用mingw64进入MMKV/Core目录，执行下面语句
-
-   ```shell
-   var=`awk '/add_library.*/{print NR}' CMakeLists.txt` && sed -i ''"$var"',/STATIC/{s/STATIC/SHARED/}' CMakeLists.txt
-   sed -i s/%ws/%ls/g MMKV.cpp MemoryFile_Win32.cpp MMKVPredef.h
-   "D:\cmake-3.26.3-windows-x86_64\bin\cmake" -DCMAKE_BUILD_TYPE=Release -G "MinGW Makefiles"
-   make
-   ```
-
-#### kv4cj编译
-
-1. linux 编译
-
-   将上面生成文件 `libcore.so`，放入根目录的 `lib` 文件夹下，之后执行
-
-   ```shell
-   ./build_linux.sh
-   ```
-
-2. window编译
-
-   将上面生成文件 libcore.dll，放入根目录的 lib 文件夹下，之后执行
-
-   ```
-   build_win.bat
-   ```
-
-### 功能示例
-
-#### initializeMMKV功能示例
-
-功能示例描：设定 MMKV 的根目录
-
-示例代码如下：
-
-testExample1.cj
-
-```cangjie
-from  kv4cj import mmkv.*
-
-main() {
-	MMKV.initializeMMKV("rootdir")
-	return 0
+```json5
+{
+  "dependencies": {
+    "kv4cj_hybrid": "file:../path/to/kv4cj_hybrid/build/default/outputs/default/kv4cj_hybrid.har",
+  }
 }
 ```
 
-编译运行：
+### 2. 构建 HAR
 
+本项目用 `hvigor` 构建。如需从源码产出 HAR：
+
+```bash
+# 默认：构建 HAR + HAP（适合未改 C 库的场景）
+bash scripts/build.sh
+
+# 若修改了 kv4cj_hybrid/src/main/cpp 下的 C++ 代码，重建 C 库：
+bash scripts/build.sh --c-lib
+
+# 仅构建 arm64-v8a ABI 的 HAR（真机发布用，跳过 x86_64 减小体积）：
+bash scripts/build-har-arm.sh
 ```
-cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample1.cj -o main
-```
 
-执行结果如下：
+> **ARM-only 构建**会临时改写 `kv4cj_hybrid/build-profile.json5` 的 `abiFilters` 只留 `arm64-v8a`，并清理 x86_64 的编译/链接缓存，构建后无论成败自动还原配置文件。若之后要恢复全 ABI（含 x86_64，模拟器调试用），重新跑 `bash scripts/build.sh --c-lib` 即可重建 x86_64 的 `.so`。
 
-```
-[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
-[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
-```
+产物：
 
-#### defaultMMKV功能示例
+- HAR：`kv4cj_hybrid/build/default/outputs/default/kv4cj_hybrid.har`
+- C 库：`kv4cj_hybrid/libs/{abi}/libmmkv_core.so`
 
-功能示例描述：创建全局的实例
+### 3. 使用
 
-示例代码如下：
+```typescript
+import { MMKV, LogLevel } from 'kv4cj_hybrid'
+import { hilog } from '@kit.PerformanceAnalysisKit'
 
-testExample2.cj
+const DOMAIN = 0x0000
 
-```cangjie
-import kv4cj.*
+function quickStartDemo(): void {
+  // 1. 全局初始化（应用启动时调用一次）
+  MMKV.initialize('/data/storage/el2/base/files/mmkv', LogLevel.Info)
 
-main() {
-	MMKV.initializeMMKV("rootdir")
-	var mmkv = MMKV.defaultMMKV()
-	return 0
+  // 2. 获取默认实例
+  let kv = MMKV.defaultInstance()
+
+  // 3. 存储数据
+  kv.setString('name', '张三')
+  kv.setInt32('age', 25)
+  kv.setBool('verified', true)
+
+  // 4. 读取数据
+  let name = kv.getString('name')               // "张三"
+  let age = kv.getInt32('age')                   // 25
+  let verified = kv.getBool('verified')          // true
+  let missing = kv.getString('missing', '默认值') // "默认值"（key 不存在）
+
+  // 5. 查询
+  if (kv.containsKey('name')) {
+    hilog.info(DOMAIN, 'MMKV', 'name 存在')
+  }
+  hilog.info(DOMAIN, 'MMKV', `共 ${kv.count()} 个 key`)
+
+  // 6. 关闭实例
+  kv.close()
+
+  // 7. 全局退出（应用退出时调用）
+  MMKV.onExit()
 }
 ```
 
-编译运行：
+> **生命周期契约**：`MMKV.onExit()` 会真正释放所有 C 层全局资源。调用后不可再 `initialize` 或获取实例（否则抛 `Error`），需重启进程才能恢复 MMKV 能力。
 
-```
-cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample2.cj -o main
-```
+## API 概览
 
-执行结果如下：
+ArkTS 层仅导出一个 `MMKV` 类及若干常量类型：
 
-```
-[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
-[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
-[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/mmkv.default
-[I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/mmkv.default.crc
-[I] <MMKV_IO.cpp:81::loadFromFile> loading [mmkv.default] with 0 actual size, file size 4096, InterProcess 0, meta info version:0
-[I] <MMKV_IO.cpp:130::loadFromFile> loaded [mmkv.default] with 0 key-values
-```
-
-#### mmkvWithID功能示例
-
-功能示例描述：创建自己的实例
-
-示例代码如下：
-
-testExample3.cj
-
-```cangjie
-import kv4cj.*
-
-main() {
-    MMKV.initializeMMKV("rootdir")
-    var mmkv = MMKV.mmkvWithID("MyID")
-    return 0
-}
+```typescript
+import {
+  MMKV,            // 主类
+  MMKVOptions,     // 实例配置接口
+  MMKVMode,        // 多进程/只读模式
+  LogLevel,        // 日志级别
+  SyncFlag,        // 同步标志
+  RecoveryStrategy // 文件损坏恢复策略
+} from 'kv4cj_hybrid'
 ```
 
-编译运行：
+| 分类 | 方法 |
+|------|------|
+| **全局函数** | `initialize` / `onExit` / `version` / `defaultInstance` / `instanceWithId` / `backupOne` / `restoreOne` / `backupAll` / `restoreAll` / `isFileValid` / `checkExist` / `removeStorage` / `nameSpace` |
+| **基本信息** | `mmapId` / `close` / `isMultiProcess` / `isReadOnly` |
+| **写入** | `setBool` / `setInt32` / `setUInt32` / `setInt64` / `setUInt64` / `setFloat` / `setDouble` / `setString` / `setBytes`（均支持 `expireSeconds`） |
+| **读取** | `getBool` / `getInt32` / `getUInt32` / `getInt64` / `getUInt64` / `getFloat` / `getDouble` / `getString` / `getBytes`（均支持 `defaultValue`） |
+| **查询** | `containsKey` / `count` / `totalSize` / `actualSize` / `valueSize` |
+| **删除** | `removeKey` / `removeKeys` / `clearAll` |
+| **遍历** | `allKeys` |
+| **生命周期** | `sync` / `trim` / `clearMemoryCache` |
+| **锁** | `synchronized`（原子多操作） |
+| **加密** | `cryptKey` / `rekey` / `checkResetCryptKey` |
+| **运行时配置** | `enableAutoKeyExpire` / `disableAutoKeyExpire` / `enableCompareBeforeSet` / `disableCompareBeforeSet` / `importFrom` |
+
+完整签名、参数、返回值与示例见 **[ArkTS API 参考手册](kv4cj_hybrid/docs/arkts_api_reference_cn.md)**。
+
+## 文档
+
+| 文档 | 内容 | 受众 |
+|------|------|------|
+| [ArkTS API 参考手册](kv4cj_hybrid/docs/arkts_api_reference_cn.md) | 完整 API 签名、类型、使用示例、线程安全说明 | 应用开发者 |
+| [C API 参考手册](kv4cj_hybrid/docs/c_api_reference_cn.md) | 底层 C 接口规范 | 库维护者 / 二次开发 |
+| [内部设计说明](kv4cj_hybrid/docs/internal_design_cn.md) | 安全不变量、生命周期约束、跨层契约 | 库维护者 |
+
+## 项目结构
 
 ```
-cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample3.cj -o main
+kv4cj/
+├── kv4cj_hybrid/                 # HAR 库模块（对外产物）
+│   ├── src/main/
+│   │   ├── ets/MMKV.ets          # ArkTS 导出层（唯一对外 API）
+│   │   ├── cangjie/              # 仓颉桥接层 + OOP 封装（内部）
+│   │   └── cpp/                  # C 接口层 + 上游 MMKV C++ 源码
+│   ├── docs/                     # API 参考 + 内部设计文档
+│   ├── libs/{abi}/               # 编译产出的 .so（供 cjpm ffi 链接）
+│   └── Index.ets                 # 模块导出入口
+├── entry/                        # 测试 / 示例 HAP（含 ArkTS 测试套件）
+│   └── src/main/ets/pages/
+│       ├── Index.ets            # 测试入口页
+│       ├── ArktsTest.ets         # ArkTS 测试 UI + 驱动
+│       └── MMKV.test.ets         # 75 个测试用例
+├── scripts/                      # 构建 / 部署 / 压测脚本
+│   ├── build.sh                  # 构建 HAR+HAP（全 ABI）
+│   ├── build-har-arm.sh           # 构建 ARM-only HAR（arm64-v8a）
+│   ├── deploy.sh                 # 部署运行 + crash 诊断
+│   ├── stress.sh                 # 压测（每轮卸载重装）
+│   ├── stress_reboot.sh          # 压测（每轮重启进程，不重装）
+│   └── lib/                      # 脚本公共库
+└── build-profile.json5           # hvigor 构建配置
 ```
 
-执行结果如下：
+## 测试
 
-```
-[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
-[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
-[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/MyID
-[I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/MyID.crc
-[I] <MMKV_IO.cpp:81::loadFromFile> loading [MyID] with 133 actual size, file size 4096, InterProcess 0, meta info version:3
-[I] <MMKV_IO.cpp:86::loadFromFile> loading [MyID] with crc 621142152 sequence 1 version 3
-[I] <MMKV_IO.cpp:130::loadFromFile> loaded [MyID] with 3 key-values
-```
+项目内置 ArkTS 测试套件（75 个用例，覆盖全部 API + 边界 + 加密 + 过期 + 多进程路径），通过 `entry` 模块的测试 UI 页驱动。
 
-#### 存取key-value
+```bash
+# 部署到设备并运行一轮测试
+bash scripts/deploy.sh --test ts
 
-功能示例描述：存取key-value
+# 压测 10 轮（每轮重启进程，间隔 30s）
+bash scripts/stress_reboot.sh 10 30
 
-示例代码如下：
-
-testExample4.cj
-
-```cangjie
-import kv4cj.*
-
-main() {
-    MMKV.initializeMMKV("rootdir")
-    var kv = MMKV.mmkvWithID("MyID")
-    kv.set("bool", true)
-    var value = kv.getBool("bool")
-
-    kv.set("int32", 0x11223344)
-    var iValue = kv.getInt32("int32")
-
-    kv.set("string", "Hello from mmkv")
-    var str = kv.getString("string")
-
-    return 0
-}
+# 一键构建 + 部署 + 运行 + 诊断
+bash scripts/run-all.sh
 ```
 
-编译运行：
+测试套件末尾会真调 `MMKV.onExit()` 释放 C 层，跑完进程即不可再用 MMKV——故压测采用每轮重启进程模式。详见 [内部设计说明 §onExit](kv4cj_hybrid/docs/internal_design_cn.md)。
 
-```
-cjc --import-path build -Lbuild/kv4cj -Llib -lcore -lkv4cj_mmkv -lmymmkv testExample4.cj -o main
-```
-
-执行结果如下：
-
-```
-[I] <MMKV.cpp:165::initialize> version v1.2.15, page size 4096, arch x86_64
-[I] <MMKV.cpp:208::initializeMMKV> root dir: rootdir
-[I] <MemoryFile.cpp:97::open> open fd[0x3], rootdir/MyID
-[I] <MemoryFile.cpp:97::open> open fd[0x4], rootdir/MyID.crc
-[I] <MMKV_IO.cpp:81::loadFromFile> loading [MyID] with 133 actual size, file size 4096, InterProcess 0, meta info version:3
-[I] <MMKV_IO.cpp:86::loadFromFile> loading [MyID] with crc 621142152 sequence 1 version 3
-[I] <MMKV_IO.cpp:130::loadFromFile> loaded [MyID] with 3 key-values
-```
 
 ## 开源协议
 
-本项目基于 [BSD 3-Clause license](./LICENSE) ，请自由的享受和参与开源。
+本项目基于 **[BSD 3-Clause License](https://opensource.org/license/bsd-3-clause)** 开源。
 
-## 参与贡献
-
-欢迎给我们提交PR，欢迎给我们提交Issue，欢迎参与任何形式的贡献。
+底层 [Tencent MMKV](https://github.com/Tencent/MMKV) 同样采用 BSD 3-Clause 协议，本项目沿用同一协议，保持与上游一致。
